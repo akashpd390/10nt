@@ -5,6 +5,7 @@
         <item name="android:navigationBarColor">#E7F0E9</item>
         <item name="android:windowBackground">#F3FCF4</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
 
         <!-- Emerald & Parchment Colors for Native Dialogs and Chrome -->
         <item name="android:colorPrimary">#003527</item>

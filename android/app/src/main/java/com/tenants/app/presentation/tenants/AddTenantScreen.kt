@@ -199,7 +199,8 @@ fun AddTenantContent(
             // Tenant Details Card
             Card(
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = SurfaceContainerLowest)
+                colors = CardDefaults.cardColors(containerColor = SurfaceContainerLow),
+                border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.45f))
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Personal Details", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Primary)
@@ -208,6 +209,7 @@ fun AddTenantContent(
                         value = name,
                         onValueChange = { name = it },
                         label = { Text(stringResource(R.string.tenant_name_hint)) },
+                        colors = emeraldOutlinedTextFieldColors(),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp)
@@ -218,6 +220,7 @@ fun AddTenantContent(
                         onValueChange = { phone = it },
                         label = { Text(stringResource(R.string.phone_hint)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        colors = emeraldOutlinedTextFieldColors(),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp)
@@ -228,6 +231,7 @@ fun AddTenantContent(
                         onValueChange = { membersCount = it },
                         label = { Text(stringResource(R.string.members_count_hint)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        colors = emeraldOutlinedTextFieldColors(),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp)
@@ -238,7 +242,8 @@ fun AddTenantContent(
             // Room & Rent Card
             Card(
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = SurfaceContainerLowest)
+                colors = CardDefaults.cardColors(containerColor = SurfaceContainerLow),
+                border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.45f))
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Room & Financial Terms", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Primary)
@@ -257,7 +262,7 @@ fun AddTenantContent(
                                     .fillMaxWidth()
                                     .clickable { roomExpanded = true },
                                 shape = RoundedCornerShape(12.dp),
-                                colors = CardDefaults.outlinedCardColors(containerColor = SurfaceContainerLow),
+                                colors = CardDefaults.outlinedCardColors(containerColor = SurfaceContainerLowest),
                                 border = BorderStroke(1.dp, if (selectedRoom != null) Primary else OutlineVariant)
                             ) {
                                 Row(
@@ -282,7 +287,12 @@ fun AddTenantContent(
                             ) {
                                 vacantRooms.forEach { room: RoomDto ->
                                     DropdownMenuItem(
-                                        text = { Text("Room ${room.roomNo} • Floor ${room.floor} • Base ₹${room.basePrice}") },
+                                        text = {
+                                            Text(
+                                                text = "Room ${room.roomNo} • Floor ${room.floor} • Base ₹${room.basePrice}",
+                                                color = OnSurface
+                                            )
+                                        },
                                         onClick = {
                                             selectedRoomId = room.id
                                             rent = room.basePrice
@@ -299,6 +309,7 @@ fun AddTenantContent(
                         onValueChange = { rent = it },
                         label = { Text(stringResource(R.string.allotted_rent_hint)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        colors = emeraldOutlinedTextFieldColors(),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp)
@@ -310,6 +321,7 @@ fun AddTenantContent(
                             onValueChange = { electricityRate = it },
                             label = { Text("Rate / Unit (₹)") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            colors = emeraldOutlinedTextFieldColors(),
                             modifier = Modifier.weight(1f),
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp)
@@ -319,6 +331,7 @@ fun AddTenantContent(
                             onValueChange = { meterReading = it },
                             label = { Text("Initial Meter") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            colors = emeraldOutlinedTextFieldColors(),
                             modifier = Modifier.weight(1f),
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp)
@@ -330,6 +343,7 @@ fun AddTenantContent(
                         onValueChange = { openingBalance = it },
                         label = { Text(stringResource(R.string.opening_balance_hint)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        colors = emeraldOutlinedTextFieldColors(),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp)
@@ -340,7 +354,8 @@ fun AddTenantContent(
             // Aadhaar / ID Card Section
             Card(
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = SurfaceContainerLowest)
+                colors = CardDefaults.cardColors(containerColor = SurfaceContainerLow),
+                border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.45f))
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.identity_document_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Primary)
@@ -364,7 +379,12 @@ fun AddTenantContent(
                         OutlinedButton(
                             onClick = { adhaarPickerLauncher.launch("image/*") },
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, Primary),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = SurfaceContainerLowest,
+                                contentColor = Primary
+                            )
                         ) {
                             Icon(Icons.Default.UploadFile, contentDescription = null, tint = Primary)
                             Spacer(modifier = Modifier.width(8.dp))
