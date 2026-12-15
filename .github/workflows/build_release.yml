@@ -12,6 +12,10 @@ jobs:
     name: Build Release APK
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: android
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -24,9 +28,6 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-
-      - name: change-directory
-        run: cd android
 
       - name: Grant permission
         run: chmod +x gradlew
