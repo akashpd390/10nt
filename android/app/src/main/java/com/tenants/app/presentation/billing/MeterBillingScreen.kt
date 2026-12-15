@@ -12,7 +12,6 @@ import android.content.Context
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
-import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -36,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tenants.app.R
 import com.tenants.app.data.remote.model.TenantBillingSummaryDto
+import com.tenants.app.presentation.components.TenantsSnackbarHost
 import com.tenants.app.presentation.theme.*
 import org.koin.androidx.compose.koinViewModel
 import java.io.File
@@ -48,26 +48,34 @@ fun MeterBillingScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    var isErrorBanner by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.exportedCsvBytes) {
         state.exportedCsvBytes?.let { bytes ->
             val month = state.billingMonth.ifBlank { "current" }
             saveCsvToDownloads(context, bytes, "rent-roll-$month.csv")
-            Toast.makeText(context, context.getString(R.string.csv_download_success), Toast.LENGTH_LONG).show()
+            isErrorBanner = false
+            snackbarHostState.showSnackbar(
+                message = context.getString(R.string.csv_download_success),
+                duration = SnackbarDuration.Short
+            )
             viewModel.onEvent(MeterBillingEvent.ClearMessages)
         }
     }
 
     LaunchedEffect(state.successMessage) {
-        state.successMessage?.let {
-            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+        state.successMessage?.let { msg ->
+            isErrorBanner = false
+            snackbarHostState.showSnackbar(message = msg, duration = SnackbarDuration.Short)
             viewModel.onEvent(MeterBillingEvent.ClearMessages)
         }
     }
 
     LaunchedEffect(state.errorMessage) {
-        state.errorMessage?.let {
-            Toast.makeText(context, it, Toast.LENGTH_LONG).show()
+        state.errorMessage?.let { err ->
+            isErrorBanner = true
+            snackbarHostState.showSnackbar(message = err, duration = SnackbarDuration.Long)
             viewModel.onEvent(MeterBillingEvent.ClearMessages)
         }
     }
@@ -76,7 +84,9 @@ fun MeterBillingScreen(
         state = state,
         onEvent = viewModel::onEvent,
         onNavigateBack = onNavigateBack,
-        onExportPdfClick = { viewModel.onEvent(MeterBillingEvent.ExportBillsPdf(context)) }
+        onExportPdfClick = { viewModel.onEvent(MeterBillingEvent.ExportBillsPdf(context)) },
+        snackbarHostState = snackbarHostState,
+        isErrorBanner = isErrorBanner
     )
 }
 
@@ -86,9 +96,14 @@ fun MeterBillingContent(
     state: MeterBillingUiState,
     onEvent: (MeterBillingEvent) -> Unit,
     onNavigateBack: () -> Unit,
-    onExportPdfClick: () -> Unit = {}
+    onExportPdfClick: () -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    isErrorBanner: Boolean = false
 ) {
     Scaffold(
+        snackbarHost = {
+            TenantsSnackbarHost(hostState = snackbarHostState, isError = isErrorBanner)
+        },
         topBar = {
             TopAppBar(
                 title = {
@@ -294,6 +309,7 @@ fun MeterBillingContent(
                                         onValueChange = { onEvent(MeterBillingEvent.ReadingChanged(item.summary.tenantId, it)) },
                                         label = { Text(stringResource(R.string.curr_reading_label)) },
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                        colors = emeraldOutlinedTextFieldColors(),
                                         modifier = Modifier.weight(1.3f),
                                         singleLine = true,
                                         shape = RoundedCornerShape(8.dp)
@@ -304,6 +320,7 @@ fun MeterBillingContent(
                                         onValueChange = { onEvent(MeterBillingEvent.RateChanged(item.summary.tenantId, it)) },
                                         label = { Text(stringResource(R.string.rate_per_unit_short)) },
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                        colors = emeraldOutlinedTextFieldColors(),
                                         modifier = Modifier.weight(1.1f),
                                         singleLine = true,
                                         shape = RoundedCornerShape(8.dp)

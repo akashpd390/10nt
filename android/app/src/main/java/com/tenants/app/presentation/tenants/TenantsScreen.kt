@@ -35,6 +35,7 @@ import com.tenants.app.R
 import com.tenants.app.data.remote.model.RoomDto
 import com.tenants.app.data.remote.model.TenantDto
 import com.tenants.app.presentation.components.ConfirmationDialog
+import com.tenants.app.presentation.components.TenantsSnackbarHost
 import com.tenants.app.presentation.theme.*
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
@@ -71,9 +72,11 @@ fun TenantsContent(
     onUploadImage: (suspend (ByteArray, String, String) -> String?)? = null
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    var isErrorBanner by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { error ->
+            isErrorBanner = true
             snackbarHostState.showSnackbar(
                 message = error,
                 duration = SnackbarDuration.Short
@@ -84,6 +87,7 @@ fun TenantsContent(
 
     LaunchedEffect(state.successMessage) {
         state.successMessage?.let { success ->
+            isErrorBanner = false
             snackbarHostState.showSnackbar(
                 message = success,
                 duration = SnackbarDuration.Short
@@ -109,14 +113,7 @@ fun TenantsContent(
             )
         },
         snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState) { data ->
-                Snackbar(
-                    snackbarData = data,
-                    containerColor = SurfaceContainerHighest,
-                    contentColor = OnSurface,
-                    shape = RoundedCornerShape(12.dp)
-                )
-            }
+            TenantsSnackbarHost(hostState = snackbarHostState, isError = isErrorBanner)
         },
         floatingActionButton = {
             FloatingActionButton(
@@ -481,9 +478,8 @@ private fun AddTenantDialog(
                         DropdownMenu(
                             expanded = isRoomDropdownOpen,
                             onDismissRequest = { isRoomDropdownOpen = false },
-                            modifier = Modifier
-                                .fillMaxWidth(0.85f)
-                                .background(SurfaceContainerHigh)
+                            containerColor = SurfaceContainerLowest,
+                            modifier = Modifier.fillMaxWidth(0.85f)
                         ) {
                             availableRooms.forEach { room ->
                                 val isSelected = room.id == selectedRoomId

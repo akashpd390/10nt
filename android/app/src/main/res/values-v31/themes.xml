@@ -1,0 +1,22 @@
+<resources>
+    <style name="Theme.Tenants" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Status Bar & Window Configuration -->
+        <item name="android:statusBarColor">#F3FCF4</item>
+        <item name="android:navigationBarColor">#E7F0E9</item>
+        <item name="android:windowBackground">#F3FCF4</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+
+        <!-- Android 12+ Native Launch Splash matching Emerald & Parchment -->
+        <item name="android:windowSplashScreenBackground">#F3FCF4</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_app_logo</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#F3FCF4</item>
+
+        <!-- Emerald & Parchment Chrome Colors -->
+        <item name="android:colorPrimary">#003527</item>
+        <item name="android:colorPrimaryDark">#064E3B</item>
+        <item name="android:colorAccent">#003527</item>
+        <item name="android:colorSecondary">#695D46</item>
+        <item name="android:colorBackground">#F3FCF4</item>
+    </style>
+</resources>

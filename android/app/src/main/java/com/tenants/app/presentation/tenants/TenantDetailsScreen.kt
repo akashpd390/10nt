@@ -1,6 +1,5 @@
 package com.tenants.app.presentation.tenants
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,6 +33,7 @@ import com.tenants.app.R
 import com.tenants.app.data.remote.model.LedgerEntryDto
 import com.tenants.app.data.remote.model.RoomDto
 import com.tenants.app.data.remote.model.TenantDto
+import com.tenants.app.presentation.components.TenantsSnackbarHost
 import com.tenants.app.presentation.theme.*
 import org.koin.androidx.compose.koinViewModel
 
@@ -48,14 +48,25 @@ fun TenantDetailsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    var isErrorBanner by remember { mutableStateOf(false) }
 
     LaunchedEffect(tenantId) {
         viewModel.onEvent(TenantDetailsEvent.LoadDetails(tenantId))
     }
 
     LaunchedEffect(state.successMessage) {
-        state.successMessage?.let {
-            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+        state.successMessage?.let { msg ->
+            isErrorBanner = false
+            snackbarHostState.showSnackbar(message = msg, duration = SnackbarDuration.Short)
+            viewModel.onEvent(TenantDetailsEvent.ClearMessages)
+        }
+    }
+
+    LaunchedEffect(state.errorMessage) {
+        state.errorMessage?.let { err ->
+            isErrorBanner = true
+            snackbarHostState.showSnackbar(message = err, duration = SnackbarDuration.Long)
             viewModel.onEvent(TenantDetailsEvent.ClearMessages)
         }
     }
@@ -64,7 +75,9 @@ fun TenantDetailsScreen(
         state = state,
         onNavigateBack = onNavigateBack,
         onPullRefresh = { viewModel.onEvent(TenantDetailsEvent.PullRefresh) },
-        onDownloadPdf = { viewModel.onEvent(TenantDetailsEvent.DownloadAndSharePdf(context)) }
+        onDownloadPdf = { viewModel.onEvent(TenantDetailsEvent.DownloadAndSharePdf(context)) },
+        snackbarHostState = snackbarHostState,
+        isErrorBanner = isErrorBanner
     )
 }
 
@@ -77,11 +90,16 @@ fun TenantDetailsContent(
     state: TenantDetailsUiState,
     onNavigateBack: () -> Unit,
     onPullRefresh: () -> Unit,
-    onDownloadPdf: () -> Unit
+    onDownloadPdf: () -> Unit,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    isErrorBanner: Boolean = false
 ) {
     var showFullDocumentDialog by remember { mutableStateOf(false) }
 
     Scaffold(
+        snackbarHost = {
+            TenantsSnackbarHost(hostState = snackbarHostState, isError = isErrorBanner)
+        },
         topBar = {
             TopAppBar(
                 title = { Text(state.tenant?.name ?: stringResource(R.string.tenant_profile_title), fontWeight = FontWeight.SemiBold) },

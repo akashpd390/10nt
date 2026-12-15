@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tenants.app.R
 import com.tenants.app.data.remote.model.RoomDto
 import com.tenants.app.presentation.components.ConfirmationDialog
+import com.tenants.app.presentation.components.TenantsSnackbarHost
 import com.tenants.app.presentation.theme.*
 import org.koin.androidx.compose.koinViewModel
 
@@ -47,9 +48,11 @@ fun RoomsContent(
     onEvent: (RoomsEvent) -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    var isErrorBanner by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { error ->
+            isErrorBanner = true
             snackbarHostState.showSnackbar(
                 message = error,
                 duration = SnackbarDuration.Short
@@ -60,6 +63,7 @@ fun RoomsContent(
 
     LaunchedEffect(state.successMessage) {
         state.successMessage?.let { success ->
+            isErrorBanner = false
             snackbarHostState.showSnackbar(
                 message = success,
                 duration = SnackbarDuration.Short
@@ -85,14 +89,7 @@ fun RoomsContent(
             )
         },
         snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState) { data ->
-                Snackbar(
-                    snackbarData = data,
-                    containerColor = SurfaceContainerHighest,
-                    contentColor = OnSurface,
-                    shape = RoundedCornerShape(12.dp)
-                )
-            }
+            TenantsSnackbarHost(hostState = snackbarHostState, isError = isErrorBanner)
         },
         floatingActionButton = {
             FloatingActionButton(

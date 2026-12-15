@@ -1,0 +1,29 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Warm Gold-Sand roof chevron (centered inside 66dp adaptive safe zone) -->
+    <path
+        android:fillColor="#F1E1C3"
+        android:pathData="M54,28 L29,48 L33.5,52.5 L54,36 L74.5,52.5 L79,48 Z" />
+
+    <!-- Parchment building body with rounded base -->
+    <path
+        android:fillColor="#F3FCF4"
+        android:pathData="M35,50 L54,35 L73,50 L73,74 C73,76.8 70.8,79 68,79 L40,79 C37.2,79 35,76.8 35,74 Z" />
+
+    <!-- Emerald stylized "1" & "0" doorway / ledger badge inside building -->
+    <path
+        android:fillColor="#003527"
+        android:pathData="M43.5,56 L47.5,56 L47.5,72 L43.5,72 Z" />
+    <path
+        android:fillColor="#003527"
+        android:pathData="M51,60 C51,57.8 52.8,56 55,56 L61,56 C63.2,56 65,57.8 65,60 L65,68 C65,70.2 63.2,72 61,72 L55,72 C52.8,72 51,70.2 51,68 Z M55,60 L55,68 L61,68 L61,60 Z" />
+
+    <!-- Subtle Gold-Sand keystone dot at gable peak -->
+    <path
+        android:fillColor="#F1E1C3"
+        android:pathData="M54,43 m-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+</vector>

@@ -1,6 +1,5 @@
 package com.tenants.app.presentation.payments
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -31,6 +30,7 @@ import com.tenants.app.R
 import com.tenants.app.data.remote.model.PaymentSummaryDto
 import com.tenants.app.data.remote.model.RoomDto
 import com.tenants.app.data.remote.model.TenantDto
+import com.tenants.app.presentation.components.TenantsSnackbarHost
 import com.tenants.app.presentation.theme.*
 import com.tenants.app.utils.SmsSender
 import org.koin.androidx.compose.koinViewModel
@@ -68,8 +68,19 @@ fun PaymentContent(
     onSendSms: (PaymentSummaryDto) -> Unit = {}
 ) {
     var isDropdownExpanded by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(state.errorMessage) {
+        state.errorMessage?.let { err ->
+            snackbarHostState.showSnackbar(message = err, duration = SnackbarDuration.Long)
+            onEvent(PaymentEvent.ClearError)
+        }
+    }
 
     Scaffold(
+        snackbarHost = {
+            TenantsSnackbarHost(hostState = snackbarHostState, isError = true)
+        },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.record_payment_title), fontWeight = FontWeight.SemiBold) },
@@ -134,9 +145,8 @@ fun PaymentContent(
                 DropdownMenu(
                     expanded = isDropdownExpanded,
                     onDismissRequest = { isDropdownExpanded = false },
-                    modifier = Modifier
-                        .fillMaxWidth(0.9f)
-                        .background(SurfaceContainerHigh)
+                    containerColor = SurfaceContainerLowest,
+                    modifier = Modifier.fillMaxWidth(0.9f)
                 ) {
                     // Search Filter Field inside dropdown
                     OutlinedTextField(
@@ -383,19 +393,28 @@ fun PaymentContent(
         state.paymentSuccessSummary?.let { summary ->
             AlertDialog(
                 onDismissRequest = { onEvent(PaymentEvent.DismissSuccessDialog) },
+                shape = RoundedCornerShape(28.dp),
+                containerColor = SurfaceContainerHigh,
                 icon = { Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Primary) },
-                title = { Text(stringResource(R.string.sms_receipt_prompt)) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.sms_receipt_prompt),
+                        color = Primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
                 text = {
                     Column {
-                        Text("Payment of ₹${summary.amountPaid} recorded successfully!")
+                        Text("Payment of ₹${summary.amountPaid} recorded successfully!", color = OnSurface)
                         Spacer(modifier = Modifier.height(8.dp))
                         Card(
-                            colors = CardDefaults.cardColors(containerColor = SurfaceContainerHigh),
-                            shape = RoundedCornerShape(8.dp)
+                            colors = CardDefaults.cardColors(containerColor = SurfaceContainerLowest),
+                            shape = RoundedCornerShape(10.dp)
                         ) {
                             Text(
                                 text = summary.smsTemplate,
                                 style = MaterialTheme.typography.bodySmall,
+                                color = OnSurface,
                                 modifier = Modifier.padding(10.dp)
                             )
                         }
@@ -407,12 +426,15 @@ fun PaymentContent(
                         shape = RoundedCornerShape(9999.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Primary)
                     ) {
-                        Text(stringResource(R.string.send_sms_button))
+                        Text(stringResource(R.string.send_sms_button), color = OnPrimary)
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { onEvent(PaymentEvent.DismissSuccessDialog) }) {
-                        Text(stringResource(R.string.skip_button))
+                    TextButton(
+                        onClick = { onEvent(PaymentEvent.DismissSuccessDialog) },
+                        colors = ButtonDefaults.textButtonColors(contentColor = Secondary)
+                    ) {
+                        Text(stringResource(R.string.skip_button), fontWeight = FontWeight.SemiBold)
                     }
                 }
             )

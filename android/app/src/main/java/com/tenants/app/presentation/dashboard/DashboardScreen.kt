@@ -124,7 +124,8 @@ fun DashboardContent(
                     }
                     DropdownMenu(
                         expanded = showMenu,
-                        onDismissRequest = { showMenu = false }
+                        onDismissRequest = { showMenu = false },
+                        containerColor = SurfaceContainerLowest
                     ) {
                         DropdownMenuItem(
                             text = { Text("Sign Out", color = Error, fontWeight = FontWeight.SemiBold) },

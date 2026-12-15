@@ -1,0 +1,46 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+
+    <!-- Rounded Emerald Tile -->
+    <path android:pathData="M24,4 L72,4 C83.05,4 92,12.95 92,24 L92,72 C92,83.05 83.05,92 72,92 L24,92 C12.95,92 4,83.05 4,72 L4,24 C4,12.95 12.95,4 24,4 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="4"
+                android:startY="4"
+                android:endX="92"
+                android:endY="92"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#003527" />
+                <item android:offset="0.7" android:color="#064E3B" />
+                <item android:offset="1.0" android:color="#164D3E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Warm Gold-Sand roof chevron -->
+    <path
+        android:fillColor="#F1E1C3"
+        android:pathData="M48,20 L21,42 L25.5,46.5 L48,28.5 L70.5,46.5 L75,42 Z" />
+
+    <!-- Parchment building body -->
+    <path
+        android:fillColor="#F3FCF4"
+        android:pathData="M28,44 L48,28 L68,44 L68,69 C68,72.3 65.3,75 62,75 L34,75 C30.7,75 28,72.3 28,69 Z" />
+
+    <!-- Stylized "10" emblem -->
+    <path
+        android:fillColor="#003527"
+        android:pathData="M37,50 L41.5,50 L41.5,67 L37,67 Z" />
+    <path
+        android:fillColor="#003527"
+        android:pathData="M45,54 C45,51.8 46.8,50 49,50 L56,50 C58.2,50 60,51.8 60,54 L60,63 C60,65.2 58.2,67 56,67 L49,67 C46.8,67 45,65.2 45,63 Z M49.5,54 L49.5,63 L55.5,63 L55.5,54 Z" />
+
+    <!-- Gold keystone dot -->
+    <path
+        android:fillColor="#F1E1C3"
+        android:pathData="M48,36.5 m-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+</vector>

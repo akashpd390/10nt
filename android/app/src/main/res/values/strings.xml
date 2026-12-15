@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">10nts</string>
+    <string name="splash_tagline">Property &amp; Ledger Manager</string>
+    <string name="fill_required_fields_error">Please fill in all required fields</string>
 
     <!-- Auth -->
     <string name="login_title">Landlord Sign In</string>

@@ -20,18 +20,22 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.tenants.app.presentation.auth.AuthViewModel
 import com.tenants.app.presentation.auth.LoginScreen
+import com.tenants.app.presentation.components.TenantsSnackbarHost
 import com.tenants.app.presentation.dashboard.DashboardScreen
 import com.tenants.app.presentation.payments.PaymentScreen
 import com.tenants.app.presentation.rooms.RoomsScreen
+import com.tenants.app.presentation.splash.SplashScreen
 import com.tenants.app.presentation.tenants.TenantDetailsScreen
 import com.tenants.app.presentation.tenants.TenantsScreen
 import com.tenants.app.presentation.transactions.TransactionsScreen
 import com.tenants.app.presentation.theme.Primary
 import com.tenants.app.presentation.theme.Surface
+import com.tenants.app.presentation.theme.SurfaceContainer
 import com.tenants.app.presentation.theme.TenantsTheme
 import org.koin.androidx.compose.koinViewModel
 
 sealed class Screen(val route: String, val titleRes: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    data object Splash : Screen("splash", R.string.app_name, Icons.Default.Dashboard)
     data object Login : Screen("login", R.string.login_title, Icons.Default.Dashboard)
     data object Dashboard : Screen("dashboard", R.string.nav_dashboard, Icons.Default.Dashboard)
     data object Rooms : Screen("rooms", R.string.nav_rooms, Icons.Default.MeetingRoom)
@@ -49,8 +53,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Set status bar icons and background cleanly
+        // Set status bar & navigation bar colors cleanly in Emerald & Parchment
+        @Suppress("DEPRECATION")
         window.statusBarColor = android.graphics.Color.parseColor("#F3FCF4")
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = android.graphics.Color.parseColor("#E7F0E9")
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
             @Suppress("DEPRECATION")
             window.decorView.systemUiVisibility =
@@ -63,32 +70,40 @@ class MainActivity : ComponentActivity() {
                 val authState by authViewModel.uiState.collectAsStateWithLifecycle()
                 val navController = rememberNavController()
                 val bottomNavItems = listOf(Screen.Dashboard, Screen.Rooms, Screen.Tenants, Screen.Payments)
+                val globalSnackbarHostState = remember { SnackbarHostState() }
 
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = navBackStackEntry?.destination?.route
                 val showBottomBar = authState.isLoggedIn &&
+                    currentRoute != Screen.Splash.route &&
                     currentRoute != Screen.Login.route &&
                     currentRoute != Screen.AddTenant.route &&
                     currentRoute != Screen.MeterBilling.route &&
                     currentRoute != Screen.Transactions.route &&
-                    currentRoute?.startsWith("tenant_details") != true && currentRoute != Screen.Transactions.route
+                    currentRoute?.startsWith("tenant_details") != true
 
                 // Listen for Forced Logout event (e.g. 7-day token expired)
-                val context = androidx.compose.ui.platform.LocalContext.current
                 LaunchedEffect(Unit) {
                     com.tenants.app.data.local.SessionEvents.forceLogoutEvent.collect { reason ->
-                        android.widget.Toast.makeText(context, reason, android.widget.Toast.LENGTH_LONG).show()
                         authViewModel.onEvent(com.tenants.app.presentation.auth.AuthEvent.Logout)
                         navController.navigate(Screen.Login.route) {
                             popUpTo(0) { inclusive = true }
                         }
+                        globalSnackbarHostState.showSnackbar(
+                            message = reason,
+                            duration = SnackbarDuration.Long
+                        )
                     }
                 }
 
                 Scaffold(
+                    containerColor = Surface,
+                    snackbarHost = {
+                        TenantsSnackbarHost(hostState = globalSnackbarHostState, isError = true)
+                    },
                     bottomBar = {
                         if (showBottomBar) {
-                            NavigationBar(containerColor = Surface) {
+                            NavigationBar(containerColor = SurfaceContainer) {
                                 bottomNavItems.forEach { screen ->
                                     NavigationBarItem(
                                         icon = { Icon(screen.icon, contentDescription = stringResource(screen.titleRes)) },
@@ -110,12 +125,21 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 ) { paddingValues ->
-                    val startRoute = if (authState.isLoggedIn) Screen.Dashboard.route else Screen.Login.route
                     NavHost(
                         navController = navController,
-                        startDestination = startRoute,
+                        startDestination = Screen.Splash.route,
                         modifier = Modifier.padding(bottom = paddingValues.calculateBottomPadding())
                     ) {
+                        composable(Screen.Splash.route) {
+                            SplashScreen(
+                                onFinished = {
+                                    val target = if (authState.isLoggedIn) Screen.Dashboard.route else Screen.Login.route
+                                    navController.navigate(target) {
+                                        popUpTo(Screen.Splash.route) { inclusive = true }
+                                    }
+                                }
+                            )
+                        }
                         composable(Screen.Login.route) {
                             LoginScreen(
                                 viewModel = authViewModel,

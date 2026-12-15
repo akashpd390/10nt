@@ -2,9 +2,9 @@ package com.tenants.app.presentation.tenants
 
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.tenants.app.R
 import com.tenants.app.data.remote.model.RoomDto
+import com.tenants.app.presentation.components.TenantsSnackbarHost
 import com.tenants.app.presentation.theme.*
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
@@ -46,13 +47,23 @@ fun AddTenantScreen(
     onNavigateBack: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    var isErrorBanner by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.successMessage) {
-        state.successMessage?.let {
-            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+        state.successMessage?.let { msg ->
+            isErrorBanner = false
+            snackbarHostState.showSnackbar(message = msg, duration = SnackbarDuration.Short)
             viewModel.onEvent(TenantsEvent.ClearSuccess)
             onNavigateBack()
+        }
+    }
+
+    LaunchedEffect(state.errorMessage) {
+        state.errorMessage?.let { err ->
+            isErrorBanner = true
+            snackbarHostState.showSnackbar(message = err, duration = SnackbarDuration.Long)
+            viewModel.onEvent(TenantsEvent.ClearError)
         }
     }
 
@@ -60,7 +71,9 @@ fun AddTenantScreen(
         state = state,
         onEvent = viewModel::onEvent,
         onNavigateBack = onNavigateBack,
-        onUploadImage = { bytes, mime, name -> viewModel.uploadImageFile(bytes, mime, name) }
+        onUploadImage = { bytes, mime, name -> viewModel.uploadImageFile(bytes, mime, name) },
+        snackbarHostState = snackbarHostState,
+        isErrorBanner = isErrorBanner
     )
 }
 
@@ -70,7 +83,9 @@ fun AddTenantContent(
     state: TenantsUiState,
     onEvent: (TenantsEvent) -> Unit,
     onNavigateBack: () -> Unit,
-    onUploadImage: (suspend (ByteArray, String, String) -> String?)? = null
+    onUploadImage: (suspend (ByteArray, String, String) -> String?)? = null,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    isErrorBanner: Boolean = false
 ) {
     var name by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
@@ -83,9 +98,11 @@ fun AddTenantContent(
     var profilePicUrl by remember { mutableStateOf<String?>(null) }
     var adhaarCardUrl by remember { mutableStateOf<String?>(null) }
     var isUploading by remember { mutableStateOf(false) }
+    var localErrorFlag by remember { mutableStateOf(false) }
 
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
+    val requiredFieldsError = stringResource(R.string.fill_required_fields_error)
 
     // Media Pickers
     val photoPickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -117,6 +134,12 @@ fun AddTenantContent(
     }
 
     Scaffold(
+        snackbarHost = {
+            TenantsSnackbarHost(
+                hostState = snackbarHostState,
+                isError = isErrorBanner || localErrorFlag
+            )
+        },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.add_tenant_title), fontWeight = FontWeight.Bold) },
@@ -233,7 +256,9 @@ fun AddTenantContent(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable { roomExpanded = true },
-                                shape = RoundedCornerShape(12.dp)
+                                shape = RoundedCornerShape(12.dp),
+                                colors = CardDefaults.outlinedCardColors(containerColor = SurfaceContainerLow),
+                                border = BorderStroke(1.dp, if (selectedRoom != null) Primary else OutlineVariant)
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -252,6 +277,7 @@ fun AddTenantContent(
                             DropdownMenu(
                                 expanded = roomExpanded,
                                 onDismissRequest = { roomExpanded = false },
+                                containerColor = SurfaceContainerLowest,
                                 modifier = Modifier.fillMaxWidth(0.85f)
                             ) {
                                 vacantRooms.forEach { room: RoomDto ->
@@ -359,7 +385,13 @@ fun AddTenantContent(
                     val balNum = openingBalance.toDoubleOrNull() ?: 0.0
 
                     if (name.isBlank() || phone.isBlank() || selectedRoomId.isBlank() || rentNum <= 0) {
-                        Toast.makeText(context, "Please fill in all required fields", Toast.LENGTH_SHORT).show()
+                        localErrorFlag = true
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar(
+                                message = requiredFieldsError,
+                                duration = SnackbarDuration.Short
+                            )
+                        }
                         return@Button
                     }
 

@@ -1,5 +1,7 @@
 package com.tenants.app.presentation.auth
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,6 +15,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -76,7 +80,14 @@ fun LoginContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Header
+                // Header with Emerald App Logo
+                Image(
+                    painter = painterResource(id = R.drawable.ic_app_logo),
+                    contentDescription = stringResource(R.string.app_name),
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                )
                 Text(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineLarge,
@@ -86,7 +97,7 @@ fun LoginContent(
                 Text(
                     text = stringResource(R.string.login_title),
                     style = MaterialTheme.typography.titleMedium,
-                    color = Outline
+                    color = Secondary
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -100,6 +111,7 @@ fun LoginContent(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -119,6 +131,7 @@ fun LoginContent(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
