@@ -224,6 +224,10 @@ data class TenantBillingSummaryDto(
     @SerializedName("phone") val phone: String,
     @SerializedName("roomNo") val roomNo: String,
     @SerializedName("roomId") val roomId: String?,
+    @SerializedName("billNo") val billNo: Int? = null,
+    @SerializedName("billStatus") val billStatus: String? = null,
+    @SerializedName("prevReadingDate") val prevReadingDate: String? = null,
+    @SerializedName("currReadingDate") val currReadingDate: String? = null,
     @SerializedName("allottedRent") val allottedRent: Double,
     @SerializedName("electricityRatePerUnit") val electricityRatePerUnit: Double,
     @SerializedName("lastMeterReading") val lastMeterReading: Double,
@@ -231,7 +235,11 @@ data class TenantBillingSummaryDto(
     @SerializedName("unitsConsumed") val unitsConsumed: Double,
     @SerializedName("electricityAmount") val electricityAmount: Double,
     @SerializedName("totalBillAmount") val totalBillAmount: Double,
+    @SerializedName("previousBalance") val previousBalance: Double = 0.0,
+    @SerializedName("totalPayable") val totalPayable: Double = 0.0,
     @SerializedName("currentBalance") val currentBalance: Double,
+    @SerializedName("lastPaymentAmount") val lastPaymentAmount: Double? = null,
+    @SerializedName("lastPaymentDate") val lastPaymentDate: String? = null,
     @SerializedName("isBilledForMonth") val isBilledForMonth: Boolean
 )
 

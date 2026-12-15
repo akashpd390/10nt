@@ -69,4 +69,8 @@ interface TenantsApiService {
     @Streaming
     @GET("api/export/bills/csv")
     suspend fun downloadMonthlyBillsCsv(@Query("month") month: String? = null): Response<ResponseBody>
+
+    @Streaming
+    @GET("api/export/bills/pdf")
+    suspend fun downloadMonthlyBillsPdf(@Query("month") month: String? = null): Response<ResponseBody>
 }

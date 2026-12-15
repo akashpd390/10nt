@@ -30,6 +30,7 @@ This file acts as the project index. It documents every file created, its purpos
 - `backend/src/db/schema/index.ts`: PostgreSQL table definitions for users, rooms, tenants, bills, payments, and ledger entries with signed balance support.
 - `backend/src/db/index.ts`: Neon serverless database client connection.
 - `backend/src/db/migrations/0000_fearless_rachel_grey.sql`: Initial generated SQL migration for full schema.
+- `backend/src/db/migrations/0002_easy_jigsaw.sql`: Adds bill number, prev/curr reading dates, previous balance snapshot, and last payment snapshot columns to `bills`.
 - `backend/src/middleware/auth.middleware.ts`: Bearer token validation middleware injecting authenticated user into Express request.
 - `backend/src/modules/auth/auth.service.ts`: Bcryptjs password hashing and JWT token generator/verifier.
 - `backend/src/modules/auth/auth.controller.ts`: Handlers for login, refresh token rotation, and password updates.
@@ -41,16 +42,17 @@ This file acts as the project index. It documents every file created, its purpos
 - `backend/src/modules/tenants/tenants.routes.ts`: Routes for `/api/tenants`.
 - `backend/src/modules/billing/ledger.util.ts`: Financial ledger calculations for electricity units, total bills, and signed running balances.
 - `backend/src/modules/billing/ledger.test.ts`: TDD test suite validating bill calculations, signed balance mutations, and advance adjustments.
+- `backend/src/modules/billing/billing.service.ts`: Pure billing calculations for bill-anchored meter re-edits, tear-off card payable summary, bill status transitions, and slip date formatting.
 - `backend/src/modules/billing/billing.routes.ts`: Routes for idempotent rent roll, batch meter updates, and monthly summaries.
-- `backend/src/modules/billing/billing.controller.ts`: Controllers managing idempotent monthly rent charges and meter updates.
-- `backend/src/modules/billing/billing.test.ts`: Unit tests validating billing math and constraints.
+- `backend/src/modules/billing/billing.controller.ts`: Controllers managing idempotent monthly rent charges and bill-anchored meter updates.
+- `backend/src/modules/billing/billing.test.ts`: Unit tests validating billing math, same-month meter re-edits, card payable summary, and bill status transitions.
 - `backend/src/modules/payments/payments.controller.ts`: Manual payment entry handler with automatic ledger logging and mobile SMS notification template generation.
 - `backend/src/modules/payments/payments.routes.ts`: Routes for `/api/payments`.
 - `backend/src/modules/dashboard/dashboard.controller.ts`: Dashboard aggregation controller (room occupancy, total people count, pending vs advance finances, sorted unpaid tenants list, and last 5 transactions).
 - `backend/src/modules/dashboard/dashboard.routes.ts`: Routes for `/api/dashboard`.
-- `backend/src/modules/export/export.util.ts`: PDFKit and CSV generator for tenant rent roll, ledger history, and monthly invoices.
-- `backend/src/modules/export/export.test.ts`: TDD unit tests for CSV stringification and PDF buffer magic byte generation.
-- `backend/src/modules/export/export.controller.ts`: Endpoints for streaming PDF invoices and downloading CSV reports.
+- `backend/src/modules/export/export.util.ts`: PDFKit and CSV generator for tenant rent roll, ledger history, individual invoices, and 5-cards-per-page A4 tear-off monthly PDF slips.
+- `backend/src/modules/export/export.test.ts`: TDD unit tests for CSV stringification, single-invoice PDF, and multi-card tear-off A4 PDF generation.
+- `backend/src/modules/export/export.controller.ts`: Endpoints for streaming single-tenant PDF invoices, multi-card tear-off A4 monthly PDF slips, and downloading CSV reports.
 - `backend/src/modules/export/export.routes.ts`: Routes for `/api/export`.
 - `backend/src/modules/upload/upload.util.ts`: Cloudinary image storage upload adapter with safe data URI fallback.
 - `backend/src/modules/upload/upload.routes.ts`: Multipart upload route (`/api/upload`) for tenant profile pictures and Aadhaar documents.
@@ -92,8 +94,9 @@ This file acts as the project index. It documents every file created, its purpos
 - `android/app/src/main/java/com/tenants/app/presentation/tenants/TenantsScreen.kt`: Tenant listing with avatar thumbnails, Emerald & Parchment Add/Edit dialogs with modern Photo & Aadhaar attachment pickers, room selector, and `@Preview`.
 - `android/app/src/main/java/com/tenants/app/presentation/tenants/TenantDetailsViewModel.kt`: Tenant profile details, `getTenantById` integration with recent 10 ledger entries, reactive DataSyncBus sync, pull-to-refresh, and PDF download state management.
 - `android/app/src/main/java/com/tenants/app/presentation/tenants/AddTenantScreen.kt`: Dedicated full-screen route for registering new tenants with Aadhaar & photo picker.
-- `android/app/src/main/java/com/tenants/app/presentation/billing/MeterBillingScreen.kt`: Screen for batch room meter updates and monthly rent roll charging.
-- `android/app/src/main/java/com/tenants/app/presentation/billing/MeterBillingViewModel.kt`: ViewModel managing batch electricity updates, rent roll generation, and CSV download.
+- `android/app/src/main/java/com/tenants/app/presentation/billing/MeterBillingScreen.kt`: Screen for batch room meter updates, monthly rent roll charging, CSV download, and tear-off PDF slips export with `@Preview`.
+- `android/app/src/main/java/com/tenants/app/presentation/billing/MeterBillingViewModel.kt`: ViewModel managing batch electricity updates, rent roll generation, CSV download, and PDF slips export.
+- `android/app/src/test/java/com/tenants/app/presentation/billing/MeterBillingViewModelTest.kt`: Unit tests for billing summary load, live meter preview, validation, batch save, rent roll, and PDF slips export.
 - `android/app/src/main/java/com/tenants/app/presentation/tenants/TenantDetailsScreen.kt`: Jetpack Compose UI for tenant details, profile avatar with Coil, clickable Aadhaar/ID document preview dialog, recent ledger breakdown list (charges, payments, adjustments), and 1-tap "Download / Share PDF Invoice" button with `@Preview`.
 - `android/app/src/main/java/com/tenants/app/utils/PdfDownloadHelper.kt`: FileProvider caching and Android share/view intent launcher for PDF invoice statements.
 - `android/app/src/main/res/xml/file_paths.xml`: FileProvider cache path mapping for invoice sharing.

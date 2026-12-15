@@ -81,7 +81,11 @@ class PaymentViewModel(
             is PaymentEvent.TenantSelected -> {
                 val tenant = event.tenant
                 val bal = tenant.currentBalance.toDoubleOrNull() ?: 0.0
-                val defaultAmount = if (bal < 0) kotlin.math.abs(bal).toString() else tenant.allottedPrice
+                val defaultAmount = if (bal < 0) {
+                    String.format(java.util.Locale.US, "%.2f", kotlin.math.abs(bal))
+                } else {
+                    tenant.allottedPrice
+                }
                 _uiState.update {
                     it.copy(
                         selectedTenant = tenant,

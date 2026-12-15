@@ -1,5 +1,13 @@
+/**
+ * @file MeterBillingViewModel.kt
+ * @package com.tenants.app.presentation.billing
+ * @description Manages monthly rent roll generation, batch electricity meter readings,
+ * tear-off CSV export, and printable 5-cards-per-page A4 PDF bill slips export.
+ */
+
 package com.tenants.app.presentation.billing
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tenants.app.data.local.DataSyncBus
@@ -9,23 +17,31 @@ import com.tenants.app.data.remote.model.BatchMeterUpdateRequest
 import com.tenants.app.data.remote.model.GenerateRentRollRequest
 import com.tenants.app.data.remote.model.MeterUpdateItem
 import com.tenants.app.data.remote.model.TenantBillingSummaryDto
+import com.tenants.app.utils.PdfDownloadHelper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import okhttp3.ResponseBody
 
+/**
+ * Editable UI item pairing a tenant's billing summary with current input values
+ * and precomputed live totals.
+ */
 data class EditableTenantMeter(
     val summary: TenantBillingSummaryDto,
     val currentReadingInput: String,
-    val unitRateInput: String
+    val unitRateInput: String,
+    val previewUnits: Double = summary.unitsConsumed,
+    val previewElectricityAmount: Double = summary.electricityAmount,
+    val previewTotalMonthBill: Double = summary.totalBillAmount
 )
 
 data class MeterBillingUiState(
     val isLoading: Boolean = false,
     val isGeneratingRent: Boolean = false,
     val isExporting: Boolean = false,
+    val isExportingPdf: Boolean = false,
     val billingMonth: String = "",
     val tenantMeters: List<EditableTenantMeter> = emptyList(),
     val errorMessage: String? = null,
@@ -40,11 +56,13 @@ sealed interface MeterBillingEvent {
     data class RateChanged(val tenantId: String, val newRate: String) : MeterBillingEvent
     data object SaveReadings : MeterBillingEvent
     data object ExportBillsCsv : MeterBillingEvent
+    data class ExportBillsPdf(val context: Context) : MeterBillingEvent
     data object ClearMessages : MeterBillingEvent
 }
 
 class MeterBillingViewModel(
-    private val apiService: TenantsApiService
+    private val apiService: TenantsApiService,
+    private val pdfHelper: PdfDownloadHelper = PdfDownloadHelper()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MeterBillingUiState(isLoading = true))
@@ -58,28 +76,55 @@ class MeterBillingViewModel(
         when (event) {
             is MeterBillingEvent.Refresh -> loadSummary()
             is MeterBillingEvent.GenerateRentRoll -> generateRentRoll()
-            is MeterBillingEvent.ReadingChanged -> {
-                _uiState.update { state ->
-                    val updated = state.tenantMeters.map {
-                        if (it.summary.tenantId == event.tenantId) it.copy(currentReadingInput = event.newReading)
-                        else it
-                    }
-                    state.copy(tenantMeters = updated)
-                }
-            }
-            is MeterBillingEvent.RateChanged -> {
-                _uiState.update { state ->
-                    val updated = state.tenantMeters.map {
-                        if (it.summary.tenantId == event.tenantId) it.copy(unitRateInput = event.newRate)
-                        else it
-                    }
-                    state.copy(tenantMeters = updated)
-                }
-            }
+            is MeterBillingEvent.ReadingChanged -> updateMeterItem(event.tenantId, newReading = event.newReading)
+            is MeterBillingEvent.RateChanged -> updateMeterItem(event.tenantId, newRate = event.newRate)
             is MeterBillingEvent.SaveReadings -> saveBatchReadings()
             is MeterBillingEvent.ExportBillsCsv -> exportBillsCsv()
-            is MeterBillingEvent.ClearMessages -> _uiState.update { it.copy(errorMessage = null, successMessage = null, exportedCsvBytes = null) }
+            is MeterBillingEvent.ExportBillsPdf -> exportBillsPdf(event.context)
+            is MeterBillingEvent.ClearMessages -> _uiState.update {
+                it.copy(errorMessage = null, successMessage = null, exportedCsvBytes = null)
+            }
         }
+    }
+
+    private fun updateMeterItem(
+        tenantId: String,
+        newReading: String? = null,
+        newRate: String? = null
+    ) {
+        _uiState.update { state ->
+            val updated = state.tenantMeters.map { item ->
+                if (item.summary.tenantId != tenantId) {
+                    item
+                } else {
+                    val readingStr = newReading ?: item.currentReadingInput
+                    val rateStr = newRate ?: item.unitRateInput
+                    computePreviewFields(item.summary, readingStr, rateStr)
+                }
+            }
+            state.copy(tenantMeters = updated)
+        }
+    }
+
+    private fun computePreviewFields(
+        summary: TenantBillingSummaryDto,
+        readingInput: String,
+        rateInput: String
+    ): EditableTenantMeter {
+        val prev = summary.lastMeterReading
+        val curr = readingInput.toDoubleOrNull() ?: prev
+        val rate = rateInput.toDoubleOrNull() ?: summary.electricityRatePerUnit
+        val units = if (curr >= prev) curr - prev else 0.0
+        val elecAmount = units * rate
+        val totalMonth = summary.allottedRent + elecAmount
+        return EditableTenantMeter(
+            summary = summary,
+            currentReadingInput = readingInput,
+            unitRateInput = rateInput,
+            previewUnits = units,
+            previewElectricityAmount = elecAmount,
+            previewTotalMonthBill = totalMonth
+        )
     }
 
     private fun loadSummary() {
@@ -89,11 +134,11 @@ class MeterBillingViewModel(
                 val response = apiService.getMonthlyBillingSummary()
                 if (response.isSuccessful && response.body() != null) {
                     val body = response.body()!!
-                    val meters = body.tenants.map {
-                        EditableTenantMeter(
-                            summary = it,
-                            currentReadingInput = it.currentMeterReading.toString(),
-                            unitRateInput = it.electricityRatePerUnit.toString()
+                    val meters = body.tenants.map { summary ->
+                        computePreviewFields(
+                            summary = summary,
+                            readingInput = summary.currentMeterReading.toString(),
+                            rateInput = summary.electricityRatePerUnit.toString()
                         )
                     }
                     _uiState.update {
@@ -191,7 +236,8 @@ class MeterBillingViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isExporting = true, errorMessage = null) }
             try {
-                val response = apiService.downloadMonthlyBillsCsv(month = _uiState.value.billingMonth)
+                val month = _uiState.value.billingMonth.ifBlank { null }
+                val response = apiService.downloadMonthlyBillsCsv(month = month)
                 if (response.isSuccessful && response.body() != null) {
                     val bytes = response.body()!!.bytes()
                     _uiState.update {
@@ -206,6 +252,32 @@ class MeterBillingViewModel(
                 }
             } catch (e: Exception) {
                 _uiState.update { it.copy(isExporting = false, errorMessage = e.localizedMessage ?: "CSV export failed") }
+            }
+        }
+    }
+
+    private fun exportBillsPdf(context: Context) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isExportingPdf = true, errorMessage = null) }
+            try {
+                val month = _uiState.value.billingMonth.ifBlank { "current" }
+                val response = apiService.downloadMonthlyBillsPdf(
+                    month = _uiState.value.billingMonth.ifBlank { null }
+                )
+                if (response.isSuccessful && response.body() != null) {
+                    val bytes = response.body()!!.bytes()
+                    pdfHelper.saveAndSharePdf(context, bytes, "rent-slips-$month.pdf")
+                    _uiState.update {
+                        it.copy(
+                            isExportingPdf = false,
+                            successMessage = "Printable bill slips PDF ready"
+                        )
+                    }
+                } else {
+                    _uiState.update { it.copy(isExportingPdf = false, errorMessage = "Failed to generate bill slips PDF") }
+                }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isExportingPdf = false, errorMessage = e.localizedMessage ?: "PDF export failed") }
             }
         }
     }

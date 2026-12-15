@@ -1,3 +1,10 @@
+/**
+ * @file MeterBillingScreen.kt
+ * @package com.tenants.app.presentation.billing
+ * @description Pure UDF Jetpack Compose screen for monthly rent roll generation,
+ * batch electricity meter updates, and exporting printable tear-off PDF slips or CSV sheets.
+ */
+
 package com.tenants.app.presentation.billing
 
 import android.content.ContentValues
@@ -6,7 +13,6 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.widget.Toast
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,7 +20,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -23,9 +31,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tenants.app.R
+import com.tenants.app.data.remote.model.TenantBillingSummaryDto
 import com.tenants.app.presentation.theme.*
 import org.koin.androidx.compose.koinViewModel
 import java.io.File
@@ -43,7 +53,7 @@ fun MeterBillingScreen(
         state.exportedCsvBytes?.let { bytes ->
             val month = state.billingMonth.ifBlank { "current" }
             saveCsvToDownloads(context, bytes, "rent-roll-$month.csv")
-            Toast.makeText(context, "CSV downloaded to Downloads folder", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, context.getString(R.string.csv_download_success), Toast.LENGTH_LONG).show()
             viewModel.onEvent(MeterBillingEvent.ClearMessages)
         }
     }
@@ -65,7 +75,8 @@ fun MeterBillingScreen(
     MeterBillingContent(
         state = state,
         onEvent = viewModel::onEvent,
-        onNavigateBack = onNavigateBack
+        onNavigateBack = onNavigateBack,
+        onExportPdfClick = { viewModel.onEvent(MeterBillingEvent.ExportBillsPdf(context)) }
     )
 }
 
@@ -74,16 +85,25 @@ fun MeterBillingScreen(
 fun MeterBillingContent(
     state: MeterBillingUiState,
     onEvent: (MeterBillingEvent) -> Unit,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onExportPdfClick: () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Column {
-                        Text(stringResource(R.string.meter_readings_title), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            text = stringResource(R.string.meter_readings_title),
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleMedium
+                        )
                         if (state.billingMonth.isNotBlank()) {
-                            Text("Month: ${state.billingMonth}", style = MaterialTheme.typography.labelSmall, color = Outline)
+                            Text(
+                                text = "Month: ${state.billingMonth}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Outline
+                            )
                         }
                     }
                 },
@@ -93,11 +113,26 @@ fun MeterBillingContent(
                     }
                 },
                 actions = {
+                    IconButton(onClick = onExportPdfClick, enabled = !state.isExportingPdf) {
+                        if (state.isExportingPdf) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Primary)
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.PictureAsPdf,
+                                contentDescription = stringResource(R.string.export_bills_pdf),
+                                tint = Primary
+                            )
+                        }
+                    }
                     IconButton(onClick = { onEvent(MeterBillingEvent.ExportBillsCsv) }, enabled = !state.isExporting) {
                         if (state.isExporting) {
                             CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Primary)
                         } else {
-                            Icon(Icons.Default.Download, contentDescription = "Export CSV", tint = Primary)
+                            Icon(
+                                imageVector = Icons.Default.Download,
+                                contentDescription = stringResource(R.string.export_bills_csv),
+                                tint = Primary
+                            )
                         }
                     }
                 },
@@ -127,17 +162,18 @@ fun MeterBillingContent(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Monthly Rent Roll",
+                            text = stringResource(R.string.monthly_rent_roll_title),
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.titleSmall,
                             color = Primary
                         )
                         Text(
-                            text = "Charge this month's fixed rent across all active tenants (idempotent).",
+                            text = stringResource(R.string.monthly_rent_roll_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = Outline
                         )
                     }
+                    Spacer(modifier = Modifier.width(8.dp))
                     Button(
                         onClick = { onEvent(MeterBillingEvent.GenerateRentRoll) },
                         enabled = !state.isGeneratingRent,
@@ -147,7 +183,7 @@ fun MeterBillingContent(
                         if (state.isGeneratingRent) {
                             CircularProgressIndicator(color = OnPrimary, modifier = Modifier.size(18.dp))
                         } else {
-                            Text("Charge Rent", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.charge_rent_button), fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -160,7 +196,7 @@ fun MeterBillingContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Tenant Meter Readings",
+                    text = stringResource(R.string.tenant_meter_readings_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = Primary
@@ -176,7 +212,7 @@ fun MeterBillingContent(
                     } else {
                         Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Save All", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.save_all_button), fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -188,7 +224,7 @@ fun MeterBillingContent(
                 }
             } else if (state.tenantMeters.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("No active tenants found.", color = Outline)
+                    Text(stringResource(R.string.no_active_tenants), color = Outline)
                 }
             } else {
                 LazyColumn(
@@ -196,13 +232,6 @@ fun MeterBillingContent(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(state.tenantMeters, key = { it.summary.tenantId }) { item ->
-                        val prev = item.summary.lastMeterReading
-                        val curr = item.currentReadingInput.toDoubleOrNull() ?: prev
-                        val rate = item.unitRateInput.toDoubleOrNull() ?: item.summary.electricityRatePerUnit
-                        val units = if (curr >= prev) curr - prev else 0.0
-                        val elecAmount = units * rate
-                        val totalMonth = item.summary.allottedRent + elecAmount
-
                         Card(
                             shape = RoundedCornerShape(16.dp),
                             colors = CardDefaults.cardColors(containerColor = SurfaceContainerLowest),
@@ -214,17 +243,26 @@ fun MeterBillingContent(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Column {
+                                    Column(modifier = Modifier.weight(1f)) {
                                         Text(item.summary.tenantName, fontWeight = FontWeight.Bold, color = OnSurface)
-                                        Text("Room: ${item.summary.roomNo} • Base Rent: ₹${item.summary.allottedRent}", style = MaterialTheme.typography.bodySmall, color = Outline)
+                                        Text(
+                                            text = "Room: ${item.summary.roomNo} • Base Rent: ₹${item.summary.allottedRent}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = Outline
+                                        )
                                     }
                                     if (item.summary.isBilledForMonth) {
+                                        val statusText = when (item.summary.billStatus) {
+                                            "PAID" -> stringResource(R.string.paid_badge)
+                                            "PARTIALLY_PAID" -> stringResource(R.string.partial_badge)
+                                            else -> stringResource(R.string.billed_badge)
+                                        }
                                         Surface(
                                             color = SecondaryContainer,
                                             shape = RoundedCornerShape(8.dp)
                                         ) {
                                             Text(
-                                                text = "Billed",
+                                                text = statusText,
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = Primary,
                                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
@@ -239,14 +277,22 @@ fun MeterBillingContent(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text("Prev Reading", style = MaterialTheme.typography.labelSmall, color = Outline)
-                                        Text("${prev.toInt()}", fontWeight = FontWeight.Bold, color = OnSurface)
+                                        Text(
+                                            text = stringResource(R.string.prev_reading_label),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Outline
+                                        )
+                                        Text(
+                                            text = "${item.summary.lastMeterReading.toInt()}",
+                                            fontWeight = FontWeight.Bold,
+                                            color = OnSurface
+                                        )
                                     }
 
                                     OutlinedTextField(
                                         value = item.currentReadingInput,
                                         onValueChange = { onEvent(MeterBillingEvent.ReadingChanged(item.summary.tenantId, it)) },
-                                        label = { Text("Curr Reading") },
+                                        label = { Text(stringResource(R.string.curr_reading_label)) },
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                         modifier = Modifier.weight(1.3f),
                                         singleLine = true,
@@ -256,7 +302,7 @@ fun MeterBillingContent(
                                     OutlinedTextField(
                                         value = item.unitRateInput,
                                         onValueChange = { onEvent(MeterBillingEvent.RateChanged(item.summary.tenantId, it)) },
-                                        label = { Text("₹/Unit") },
+                                        label = { Text(stringResource(R.string.rate_per_unit_short)) },
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                         modifier = Modifier.weight(1.1f),
                                         singleLine = true,
@@ -270,8 +316,18 @@ fun MeterBillingContent(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Units: ${"%.1f".format(units)} (₹${"%.2f".format(elecAmount)})", style = MaterialTheme.typography.bodySmall, color = Primary, fontWeight = FontWeight.SemiBold)
-                                    Text("Total Bill: ₹${"%.2f".format(totalMonth)}", style = MaterialTheme.typography.bodySmall, color = Primary, fontWeight = FontWeight.Bold)
+                                    Text(
+                                        text = "Units: ${"%.1f".format(item.previewUnits)} (₹${"%.2f".format(item.previewElectricityAmount)})",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Primary,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        text = "Total Bill: ₹${"%.2f".format(item.previewTotalMonthBill)}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Primary,
+                                        fontWeight = FontWeight.Bold
+                                    )
                                 }
                             }
                         }
@@ -300,5 +356,49 @@ private fun saveCsvToDownloads(context: Context, bytes: ByteArray, fileName: Str
         val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         val file = File(downloads, fileName)
         FileOutputStream(file).use { it.write(bytes) }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun MeterBillingPreview() {
+    TenantsTheme {
+        val sampleSummary = TenantBillingSummaryDto(
+            tenantId = "t-1",
+            tenantName = "Sajan Mandal",
+            phone = "9876543210",
+            roomNo = "7",
+            roomId = "r-7",
+            billNo = 11,
+            billStatus = "UNPAID",
+            allottedRent = 2700.0,
+            electricityRatePerUnit = 8.0,
+            lastMeterReading = 399.0,
+            currentMeterReading = 509.0,
+            unitsConsumed = 110.0,
+            electricityAmount = 880.0,
+            totalBillAmount = 3580.0,
+            previousBalance = -3500.0,
+            totalPayable = 7080.0,
+            currentBalance = -7080.0,
+            isBilledForMonth = true
+        )
+        MeterBillingContent(
+            state = MeterBillingUiState(
+                billingMonth = "2026-09",
+                tenantMeters = listOf(
+                    EditableTenantMeter(
+                        summary = sampleSummary,
+                        currentReadingInput = "509",
+                        unitRateInput = "8",
+                        previewUnits = 110.0,
+                        previewElectricityAmount = 880.0,
+                        previewTotalMonthBill = 3580.0
+                    )
+                )
+            ),
+            onEvent = {},
+            onNavigateBack = {}
+        )
     }
 }
