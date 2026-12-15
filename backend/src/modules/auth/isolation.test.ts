@@ -25,6 +25,7 @@ const mockDb = vi.hoisted(() => ({
 
 vi.mock('../../db', () => ({ db: mockDb }));
 
+import { getProfileHandler } from './auth.controller';
 import { getDashboardOverviewHandler } from '../dashboard/dashboard.controller';
 import { updateRoomHandler, deleteRoomHandler } from '../rooms/rooms.controller';
 import {
@@ -220,5 +221,50 @@ describe('Multi-Landlord Data Isolation', () => {
     await deleteTenantHandler(reqDelete, resDelete);
     expect(mockDb.delete).not.toHaveBeenCalled();
     expect(resDelete.status).toHaveBeenCalledWith(404);
+  });
+
+  it('getProfileHandler returns authenticated landlord profile and scoped counts', async () => {
+    // 1. users select
+    mockDb.select.mockImplementationOnce(() => ({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockReturnValue({
+          limit: vi.fn().mockResolvedValue([
+            { id: 'landlord-B', email: 'sanjay-main@mail.com', createdAt: new Date('2026-12-01T00:00:00Z') },
+          ]),
+        }),
+      }),
+    }));
+    // 2. rooms select
+    mockDb.select.mockImplementationOnce(() => ({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockResolvedValue([{ isOccupied: true }, { isOccupied: false }]),
+      }),
+    }));
+    // 3. active tenants select
+    mockDb.select.mockImplementationOnce(() => ({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockResolvedValue([{ id: 't1' }]),
+      }),
+    }));
+
+    const req = { user: { userId: 'landlord-B', email: 'sanjay-main@mail.com' } } as unknown as Request;
+    const res = makeRes();
+
+    await getProfileHandler(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        user: expect.objectContaining({
+          id: 'landlord-B',
+          email: 'sanjay-main@mail.com',
+        }),
+        stats: {
+          totalRooms: 2,
+          occupiedRooms: 1,
+          activeTenants: 1,
+        },
+      })
+    );
   });
 });

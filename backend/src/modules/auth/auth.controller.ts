@@ -7,8 +7,8 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
 import { db } from '../../db';
-import { users } from '../../db/schema';
-import { eq } from 'drizzle-orm';
+import { users, rooms, tenants } from '../../db/schema';
+import { eq, and } from 'drizzle-orm';
 import { hashPassword, verifyPassword, generateTokens, verifyRefreshToken } from './auth.service';
 import { AuthenticatedRequest } from '../../middleware/auth.middleware';
 import { env } from '../../config/env';
@@ -158,4 +158,48 @@ export async function changePasswordHandler(req: AuthenticatedRequest, res: Resp
     .where(eq(users.id, user.id));
 
   res.status(200).json({ message: 'Password updated successfully. Please re-login on all devices.' });
+}
+
+/**
+ * Returns the authenticated landlord's profile details and scoped property counts.
+ */
+export async function getProfileHandler(req: AuthenticatedRequest, res: Response): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({ error: 'Unauthorized' });
+    return;
+  }
+
+  const [user] = await db
+    .select({
+      id: users.id,
+      email: users.email,
+      createdAt: users.createdAt,
+    })
+    .from(users)
+    .where(eq(users.id, req.user.userId))
+    .limit(1);
+
+  if (!user) {
+    res.status(404).json({ error: 'User not found' });
+    return;
+  }
+
+  const ownedRooms = await db
+    .select({ isOccupied: rooms.isOccupied })
+    .from(rooms)
+    .where(eq(rooms.landlordId, req.user.userId));
+
+  const ownedActiveTenants = await db
+    .select({ id: tenants.id })
+    .from(tenants)
+    .where(and(eq(tenants.landlordId, req.user.userId), eq(tenants.isActive, true)));
+
+  res.status(200).json({
+    user,
+    stats: {
+      totalRooms: ownedRooms.length,
+      occupiedRooms: ownedRooms.filter((r) => r.isOccupied).length,
+      activeTenants: ownedActiveTenants.length,
+    },
+  });
 }
