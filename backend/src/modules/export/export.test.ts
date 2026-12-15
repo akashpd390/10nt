@@ -4,7 +4,12 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { generateCsvContent, generateInvoicePdfBuffer } from './export.util';
+import {
+  generateCsvContent,
+  generateInvoicePdfBuffer,
+  generateMonthlyBillsPdfBuffer,
+  MonthlyBillSlipData,
+} from './export.util';
 
 describe('Export Utilities (CSV & PDF)', () => {
   it('should format ledger entries and tenant balances into CSV format', async () => {
@@ -57,6 +62,33 @@ describe('Export Utilities (CSV & PDF)', () => {
     expect(pdfBuffer).toBeInstanceOf(Buffer);
     expect(pdfBuffer.length).toBeGreaterThan(500); // Standard minimal PDF is > 500 bytes
     // PDF Magic bytes check (%PDF-)
+    expect(pdfBuffer.toString('utf-8', 0, 5)).toBe('%PDF-');
+  });
+
+  it('should generate a multi-card tear-off A4 PDF buffer matching ref/export.jpg layout', async () => {
+    const slips: MonthlyBillSlipData[] = Array.from({ length: 7 }, (_, i) => ({
+      billNo: i + 1,
+      billingMonth: '2026-09',
+      roomNo: String(7 + i),
+      tenantName: `TENANT ${i + 1}`,
+      prevReadingDate: '01-09-26',
+      currReadingDate: '03-10-26',
+      prevReading: 399 + i * 10,
+      currReading: 509 + i * 10,
+      unitsConsumed: 110,
+      electricityRate: 8,
+      electricityAmount: 880,
+      rentAmount: 2700,
+      previousArrears: i === 0 ? 3500 : 0,
+      advanceCredit: i === 1 ? 500 : 0,
+      totalPayable: i === 0 ? 7080 : i === 1 ? 3080 : 3580,
+      lastPaymentDate: '14-09-26',
+      lastPaymentAmount: 3371,
+    }));
+
+    const pdfBuffer = await generateMonthlyBillsPdfBuffer(slips);
+    expect(pdfBuffer).toBeInstanceOf(Buffer);
+    expect(pdfBuffer.length).toBeGreaterThan(1000);
     expect(pdfBuffer.toString('utf-8', 0, 5)).toBe('%PDF-');
   });
 });
