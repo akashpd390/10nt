@@ -12,7 +12,7 @@
 import { Request, Response } from 'express';
 import { db } from '../../db';
 import { rooms, tenants, payments } from '../../db/schema';
-import { eq, desc, sql, and } from 'drizzle-orm';
+import { eq, desc, and, inArray } from 'drizzle-orm';
 
 export async function getDashboardOverviewHandler(req: Request, res: Response): Promise<void> {
   const landlordId = (req as any).user?.userId;
@@ -72,14 +72,34 @@ export async function getDashboardOverviewHandler(req: Request, res: Response): 
   // Sort largest due first
   unpaidTenantsList.sort((a, b) => b.dueAmount - a.dueAmount);
 
-  // 5. Recent 5 Transactions
-  const recentPayments = await db.query.payments.findMany({
-    with: {
-      tenant: true,
-    },
-    orderBy: [desc(payments.paymentDate)],
-    limit: 5,
-  });
+  // 5. Recent 5 Transactions (strictly scoped to authenticated landlord's tenants)
+  let recentPayments: Array<any> = [];
+  if (landlordId) {
+    const ownedTenants = await db
+      .select({ id: tenants.id })
+      .from(tenants)
+      .where(eq(tenants.landlordId, landlordId));
+    const ownedIds = ownedTenants.map((t) => t.id);
+
+    if (ownedIds.length > 0) {
+      recentPayments = await db.query.payments.findMany({
+        where: inArray(payments.tenantId, ownedIds),
+        with: {
+          tenant: true,
+        },
+        orderBy: [desc(payments.paymentDate)],
+        limit: 5,
+      });
+    }
+  } else {
+    recentPayments = await db.query.payments.findMany({
+      with: {
+        tenant: true,
+      },
+      orderBy: [desc(payments.paymentDate)],
+      limit: 5,
+    });
+  }
 
   const recentTransactions = recentPayments.map((p) => ({
     id: p.id,

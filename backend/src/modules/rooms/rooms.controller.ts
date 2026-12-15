@@ -75,6 +75,7 @@ export async function createRoomHandler(req: Request, res: Response): Promise<vo
  */
 export async function updateRoomHandler(req: Request, res: Response): Promise<void> {
   const { id } = req.params;
+  const landlordId = (req as any).user?.userId;
   const parsed = updateRoomSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Validation failed', details: parsed.error.format() });
@@ -86,7 +87,8 @@ export async function updateRoomHandler(req: Request, res: Response): Promise<vo
     updateData.basePrice = parsed.data.basePrice.toFixed(2);
   }
 
-  const [updated] = await db.update(rooms).set(updateData).where(eq(rooms.id, id)).returning();
+  const whereClause = landlordId ? and(eq(rooms.id, id), eq(rooms.landlordId, landlordId)) : eq(rooms.id, id);
+  const [updated] = await db.update(rooms).set(updateData).where(whereClause).returning();
 
   if (!updated) {
     res.status(404).json({ error: 'Room not found' });
@@ -97,10 +99,19 @@ export async function updateRoomHandler(req: Request, res: Response): Promise<vo
 }
 
 /**
- * Deletes room. Fails if occupied by an active tenant.
+ * Deletes room. Fails if occupied by an active tenant or not owned by landlord.
  */
 export async function deleteRoomHandler(req: Request, res: Response): Promise<void> {
   const { id } = req.params;
+  const landlordId = (req as any).user?.userId;
+  const whereClause = landlordId ? and(eq(rooms.id, id), eq(rooms.landlordId, landlordId)) : eq(rooms.id, id);
+
+  // Verify room exists and belongs to authenticated landlord
+  const [ownedRoom] = await db.select().from(rooms).where(whereClause).limit(1);
+  if (!ownedRoom) {
+    res.status(404).json({ error: 'Room not found' });
+    return;
+  }
 
   // Check if room has active tenant
   const [activeTenant] = await db
@@ -116,7 +127,7 @@ export async function deleteRoomHandler(req: Request, res: Response): Promise<vo
     return;
   }
 
-  const [deleted] = await db.delete(rooms).where(eq(rooms.id, id)).returning();
+  const [deleted] = await db.delete(rooms).where(whereClause).returning();
   if (!deleted) {
     res.status(404).json({ error: 'Room not found' });
     return;

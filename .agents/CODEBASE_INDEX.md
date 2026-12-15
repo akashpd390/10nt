@@ -29,6 +29,7 @@ This file acts as the project index. It documents every file created, its purpos
 - `backend/src/config/env.ts`: Schema-validated environment config with Zod.
 - `backend/src/db/schema/index.ts`: PostgreSQL table definitions for users, rooms, tenants, bills, payments, and ledger entries with signed balance support.
 - `backend/src/db/index.ts`: Neon serverless database client connection.
+- `backend/src/db/create-user.ts`: CLI utility (`npm run user:create -- <email> <password>`) to provision isolated landlord accounts in Neon DB.
 - `backend/src/db/migrations/0000_fearless_rachel_grey.sql`: Initial generated SQL migration for full schema.
 - `backend/src/db/migrations/0002_easy_jigsaw.sql`: Adds bill number, prev/curr reading dates, previous balance snapshot, and last payment snapshot columns to `bills`.
 - `backend/src/middleware/auth.middleware.ts`: Bearer token validation middleware injecting authenticated user into Express request.
@@ -36,6 +37,7 @@ This file acts as the project index. It documents every file created, its purpos
 - `backend/src/modules/auth/auth.controller.ts`: Handlers for login, refresh token rotation, and password updates.
 - `backend/src/modules/auth/auth.routes.ts`: Routes for `/api/auth` endpoints.
 - `backend/src/modules/auth/auth.test.ts`: Unit test suite verifying hashing and token verification.
+- `backend/src/modules/auth/isolation.test.ts`: TDD suite verifying strict multi-landlord scoping across dashboard, rooms, and tenants endpoints.
 - `backend/src/modules/rooms/rooms.controller.ts`: CRUD controller for rooms with occupancy validation and deletion safeguards.
 - `backend/src/modules/rooms/rooms.routes.ts`: Routes for `/api/rooms`.
 - `backend/src/modules/tenants/tenants.controller.ts`: Tenant registration, room occupancy binding, and deletion safeguard if unpaid dues exist.

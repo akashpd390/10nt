@@ -8,7 +8,7 @@ import { Request, Response } from 'express';
 import { z } from 'zod';
 import { db } from '../../db';
 import { tenants, rooms, ledgerEntries } from '../../db/schema';
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, and } from 'drizzle-orm';
 
 const createTenantSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -55,8 +55,9 @@ export async function getTenantsHandler(req: Request, res: Response): Promise<vo
  */
 export async function getTenantByIdHandler(req: Request, res: Response): Promise<void> {
   const { id } = req.params;
+  const landlordId = (req as any).user?.userId;
   const tenant = await db.query.tenants.findFirst({
-    where: eq(tenants.id, id),
+    where: landlordId ? and(eq(tenants.id, id), eq(tenants.landlordId, landlordId)) : eq(tenants.id, id),
     with: {
       room: true,
       ledgerEntries: {
@@ -87,8 +88,11 @@ export async function createTenantHandler(req: Request, res: Response): Promise<
 
   const data = parsed.data;
 
-  // Verify room exists and is not already occupied
-  const [room] = await db.select().from(rooms).where(eq(rooms.id, data.roomId)).limit(1);
+  // Verify room exists, belongs to authenticated landlord, and is not already occupied
+  const roomWhere = landlordId
+    ? and(eq(rooms.id, data.roomId), eq(rooms.landlordId, landlordId))
+    : eq(rooms.id, data.roomId);
+  const [room] = await db.select().from(rooms).where(roomWhere).limit(1);
   if (!room) {
     res.status(404).json({ error: 'Selected room not found' });
     return;
@@ -140,6 +144,7 @@ export async function createTenantHandler(req: Request, res: Response): Promise<
  */
 export async function updateTenantHandler(req: Request, res: Response): Promise<void> {
   const { id } = req.params;
+  const landlordId = (req as any).user?.userId;
   const parsed = updateTenantSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Validation failed', details: parsed.error.format() });
@@ -154,7 +159,8 @@ export async function updateTenantHandler(req: Request, res: Response): Promise<
     updateData.electricityRatePerUnit = parsed.data.electricityRatePerUnit.toFixed(2);
   }
 
-  const [updated] = await db.update(tenants).set(updateData).where(eq(tenants.id, id)).returning();
+  const whereClause = landlordId ? and(eq(tenants.id, id), eq(tenants.landlordId, landlordId)) : eq(tenants.id, id);
+  const [updated] = await db.update(tenants).set(updateData).where(whereClause).returning();
 
   if (!updated) {
     res.status(404).json({ error: 'Tenant not found' });
@@ -170,8 +176,10 @@ export async function updateTenantHandler(req: Request, res: Response): Promise<
  */
 export async function deleteTenantHandler(req: Request, res: Response): Promise<void> {
   const { id } = req.params;
+  const landlordId = (req as any).user?.userId;
+  const whereClause = landlordId ? and(eq(tenants.id, id), eq(tenants.landlordId, landlordId)) : eq(tenants.id, id);
 
-  const [tenant] = await db.select().from(tenants).where(eq(tenants.id, id)).limit(1);
+  const [tenant] = await db.select().from(tenants).where(whereClause).limit(1);
   if (!tenant) {
     res.status(404).json({ error: 'Tenant not found' });
     return;
@@ -191,7 +199,7 @@ export async function deleteTenantHandler(req: Request, res: Response): Promise<
     await db.update(rooms).set({ isOccupied: false, updatedAt: new Date() }).where(eq(rooms.id, tenant.roomId));
   }
 
-  await db.delete(tenants).where(eq(tenants.id, id));
+  await db.delete(tenants).where(whereClause);
 
   res.status(200).json({ message: 'Tenant removed and room marked available' });
 }
