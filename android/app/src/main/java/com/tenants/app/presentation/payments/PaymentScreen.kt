@@ -30,6 +30,7 @@ import com.tenants.app.R
 import com.tenants.app.data.remote.model.PaymentSummaryDto
 import com.tenants.app.data.remote.model.RoomDto
 import com.tenants.app.data.remote.model.TenantDto
+import com.tenants.app.presentation.components.EmptyStateView
 import com.tenants.app.presentation.components.TenantsSnackbarHost
 import com.tenants.app.presentation.theme.*
 import com.tenants.app.utils.SmsSender
@@ -100,6 +101,20 @@ fun PaymentContent(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            if (!state.isLoading && state.tenants.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 36.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    EmptyStateView(
+                        icon = Icons.Default.Person,
+                        title = stringResource(R.string.empty_payment_tenants_title),
+                        subtitle = stringResource(R.string.empty_payment_tenants_desc)
+                    )
+                }
+            } else {
             // Tenant Selector Dropdown
             Text(
                 text = stringResource(R.string.select_tenant),
@@ -166,18 +181,23 @@ fun PaymentContent(
                             .padding(horizontal = 8.dp, vertical = 6.dp),
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Primary,
-                            unfocusedBorderColor = OutlineVariant,
-                            cursorColor = Primary,
-                            focusedTextColor = OnSurface,
-                            unfocusedTextColor = OnSurface,
-                            focusedContainerColor = SurfaceContainerLowest,
-                            unfocusedContainerColor = SurfaceContainerLowest
-                        )
+                        colors = emeraldOutlinedTextFieldColors()
                     )
 
-                    state.filteredTenants.forEach { tenant ->
+                    if (state.filteredTenants.isEmpty()) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = stringResource(R.string.no_matching_tenants),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Outline
+                                )
+                            },
+                            enabled = false,
+                            onClick = {}
+                        )
+                    } else {
+                        state.filteredTenants.forEach { tenant ->
                         val isSelected = tenant.id == state.selectedTenant?.id
                         DropdownMenuItem(
                             text = {
@@ -206,6 +226,7 @@ fun PaymentContent(
                                 isDropdownExpanded = false
                             }
                         )
+                    }
                     }
                 }
             }
@@ -302,12 +323,7 @@ fun PaymentContent(
                 label = { Text(stringResource(R.string.amount_paid_hint)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Primary,
-                    unfocusedBorderColor = OutlineVariant,
-                    focusedLabelColor = Primary,
-                    cursorColor = Primary
-                ),
+                colors = emeraldOutlinedTextFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -318,12 +334,7 @@ fun PaymentContent(
                 label = { Text(stringResource(R.string.current_electricity_reading_hint)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Primary,
-                    unfocusedBorderColor = OutlineVariant,
-                    focusedLabelColor = Primary,
-                    cursorColor = Primary
-                ),
+                colors = emeraldOutlinedTextFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -360,12 +371,7 @@ fun PaymentContent(
                 onValueChange = { onEvent(PaymentEvent.NotesChanged(it)) },
                 label = { Text(stringResource(R.string.notes_hint)) },
                 shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Primary,
-                    unfocusedBorderColor = OutlineVariant,
-                    focusedLabelColor = Primary,
-                    cursorColor = Primary
-                ),
+                colors = emeraldOutlinedTextFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -386,6 +392,7 @@ fun PaymentContent(
                 } else {
                     Text(stringResource(R.string.save_payment_button), fontWeight = FontWeight.Bold)
                 }
+            }
             }
         }
 

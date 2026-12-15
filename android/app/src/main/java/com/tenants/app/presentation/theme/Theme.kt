@@ -1,10 +1,12 @@
 package com.tenants.app.presentation.theme
 
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 
 private val LightColorScheme = lightColorScheme(
     primary = Primary,
@@ -59,9 +61,12 @@ fun TenantsTheme(content: @Composable () -> Unit) {
 
 /**
  * Standardized Emerald & Parchment colors for OutlinedTextField across all screens and dialogs.
+ * Defaults to [Color.Transparent] container so fields blend naturally with Parchment surfaces and cards.
  */
 @Composable
-fun emeraldOutlinedTextFieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors(
+fun emeraldOutlinedTextFieldColors(
+    containerColor: Color = Color.Transparent
+): TextFieldColors = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = Primary,
     unfocusedBorderColor = OutlineVariant,
     focusedLabelColor = Primary,
@@ -69,9 +74,19 @@ fun emeraldOutlinedTextFieldColors(): TextFieldColors = OutlinedTextFieldDefault
     cursorColor = Primary,
     focusedTextColor = OnSurface,
     unfocusedTextColor = OnSurface,
-    focusedContainerColor = SurfaceContainerLowest,
-    unfocusedContainerColor = SurfaceContainerLowest,
+    focusedPlaceholderColor = Outline,
+    unfocusedPlaceholderColor = Outline,
+    focusedLeadingIconColor = Primary,
+    unfocusedLeadingIconColor = Primary,
+    focusedContainerColor = containerColor,
+    unfocusedContainerColor = containerColor,
+    disabledContainerColor = containerColor,
+    errorContainerColor = containerColor,
     errorBorderColor = Error,
     errorLabelColor = Error,
-    errorCursorColor = Error
+    errorCursorColor = Error,
+    selectionColors = TextSelectionColors(
+        handleColor = Primary,
+        backgroundColor = Primary.copy(alpha = 0.2f)
+    )
 )

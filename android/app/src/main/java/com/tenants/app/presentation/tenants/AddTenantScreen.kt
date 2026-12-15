@@ -262,7 +262,7 @@ fun AddTenantContent(
                                     .fillMaxWidth()
                                     .clickable { roomExpanded = true },
                                 shape = RoundedCornerShape(12.dp),
-                                colors = CardDefaults.outlinedCardColors(containerColor = SurfaceContainerLowest),
+                                colors = CardDefaults.outlinedCardColors(containerColor = SurfaceContainer),
                                 border = BorderStroke(1.dp, if (selectedRoom != null) Primary else OutlineVariant)
                             ) {
                                 Row(
@@ -382,7 +382,7 @@ fun AddTenantContent(
                             shape = RoundedCornerShape(12.dp),
                             border = BorderStroke(1.dp, Primary),
                             colors = ButtonDefaults.outlinedButtonColors(
-                                containerColor = SurfaceContainerLowest,
+                                containerColor = SurfaceContainer,
                                 contentColor = Primary
                             )
                         ) {

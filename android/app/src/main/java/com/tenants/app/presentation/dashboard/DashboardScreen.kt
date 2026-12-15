@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tenants.app.R
 import com.tenants.app.data.remote.model.*
+import com.tenants.app.presentation.components.EmptyStateView
 import com.tenants.app.presentation.theme.*
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
@@ -325,7 +326,15 @@ fun DashboardContent(
                             )
                         }
 
-                        if (data.unpaidTenants.isEmpty()) {
+                        if (data.occupancy.totalRooms == 0 && data.tenantsSummary.totalActiveTenants == 0) {
+                            item {
+                                EmptyStateView(
+                                    icon = Icons.Default.MeetingRoom,
+                                    title = stringResource(R.string.empty_dashboard_title),
+                                    subtitle = stringResource(R.string.empty_dashboard_desc)
+                                )
+                            }
+                        } else if (data.unpaidTenants.isEmpty()) {
                             item {
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
@@ -384,8 +393,31 @@ fun DashboardContent(
                             }
                         }
 
-                        items(data.recentTransactions) { tx ->
-                            RecentTxCard(tx = tx)
+                        if (data.recentTransactions.isEmpty()) {
+                            item {
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(16.dp),
+                                    colors = CardDefaults.cardColors(containerColor = SurfaceContainerLow)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(20.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.no_recent_payments),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = Outline
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            items(data.recentTransactions) { tx ->
+                                RecentTxCard(tx = tx)
+                            }
                         }
                     }
                 }

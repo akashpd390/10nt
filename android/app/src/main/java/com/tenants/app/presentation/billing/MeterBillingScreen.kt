@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -36,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tenants.app.R
 import com.tenants.app.data.remote.model.TenantBillingSummaryDto
+import com.tenants.app.presentation.components.EmptyStateView
 import com.tenants.app.presentation.components.TenantsSnackbarHost
 import com.tenants.app.presentation.theme.*
 import org.koin.androidx.compose.koinViewModel
@@ -240,7 +242,11 @@ fun MeterBillingContent(
                 }
             } else if (state.tenantMeters.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.no_active_tenants), color = Outline)
+                    EmptyStateView(
+                        icon = Icons.Default.Speed,
+                        title = stringResource(R.string.no_active_tenants),
+                        subtitle = stringResource(R.string.no_active_tenants_desc)
+                    )
                 }
             } else {
                 LazyColumn(

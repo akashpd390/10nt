@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tenants.app.R
 import com.tenants.app.data.remote.model.RoomDto
 import com.tenants.app.presentation.components.ConfirmationDialog
+import com.tenants.app.presentation.components.EmptyStateView
 import com.tenants.app.presentation.components.TenantsSnackbarHost
 import com.tenants.app.presentation.theme.*
 import org.koin.androidx.compose.koinViewModel
@@ -130,6 +131,21 @@ fun RoomsContent(
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(color = Primary)
+                }
+            } else if (state.rooms.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    EmptyStateView(
+                        icon = Icons.Default.MeetingRoom,
+                        title = stringResource(R.string.empty_rooms_title),
+                        subtitle = stringResource(R.string.empty_rooms_desc),
+                        actionLabel = stringResource(R.string.add_room),
+                        onActionClick = { onEvent(RoomsEvent.ShowAddDialog) }
+                    )
                 }
             } else {
                 LazyColumn(
@@ -327,6 +343,7 @@ private fun AddRoomDialog(
                     leadingIcon = { Icon(Icons.Default.MeetingRoom, contentDescription = null, tint = Primary) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     isError = hasAttemptedSubmit && !isRoomNoValid,
                     supportingText = if (hasAttemptedSubmit && !isRoomNoValid) {
                         { Text(stringResource(R.string.room_no_required), color = Error) }
@@ -342,6 +359,7 @@ private fun AddRoomDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -353,6 +371,7 @@ private fun AddRoomDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     isError = hasAttemptedSubmit && !isPriceValid,
                     supportingText = if (hasAttemptedSubmit && !isPriceValid) {
                         { Text(stringResource(R.string.base_price_invalid), color = Error) }
@@ -367,6 +386,7 @@ private fun AddRoomDialog(
                     leadingIcon = { Icon(Icons.Default.Description, contentDescription = null, tint = Primary) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -470,6 +490,7 @@ private fun EditRoomDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -481,6 +502,7 @@ private fun EditRoomDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -491,6 +513,7 @@ private fun EditRoomDialog(
                     leadingIcon = { Icon(Icons.Default.Description, contentDescription = null, tint = Primary) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
             }

@@ -35,6 +35,7 @@ import com.tenants.app.R
 import com.tenants.app.data.remote.model.RoomDto
 import com.tenants.app.data.remote.model.TenantDto
 import com.tenants.app.presentation.components.ConfirmationDialog
+import com.tenants.app.presentation.components.EmptyStateView
 import com.tenants.app.presentation.components.TenantsSnackbarHost
 import com.tenants.app.presentation.theme.*
 import kotlinx.coroutines.launch
@@ -154,6 +155,21 @@ fun TenantsContent(
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(color = Primary)
+                }
+            } else if (state.tenants.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    EmptyStateView(
+                        icon = Icons.Default.People,
+                        title = stringResource(R.string.empty_tenants_title),
+                        subtitle = stringResource(R.string.empty_tenants_desc),
+                        actionLabel = stringResource(R.string.add_tenant),
+                        onActionClick = onNavigateToAddTenant
+                    )
                 }
             } else {
                 LazyColumn(
@@ -533,6 +549,7 @@ private fun AddTenantDialog(
                     leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = Primary) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     isError = hasAttemptedSubmit && !isNameValid,
                     supportingText = if (hasAttemptedSubmit && !isNameValid) {
                         { Text(stringResource(R.string.tenant_name_required), color = Error) }
@@ -553,6 +570,7 @@ private fun AddTenantDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     isError = hasAttemptedSubmit && !isPhoneValid,
                     supportingText = if (hasAttemptedSubmit && !isPhoneValid) {
                         { Text(stringResource(R.string.phone_invalid), color = Error) }
@@ -573,6 +591,7 @@ private fun AddTenantDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -584,6 +603,7 @@ private fun AddTenantDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     isError = hasAttemptedSubmit && !isRentValid,
                     supportingText = if (hasAttemptedSubmit && !isRentValid) {
                         { Text(stringResource(R.string.rent_invalid), color = Error) }
@@ -599,6 +619,7 @@ private fun AddTenantDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -610,6 +631,7 @@ private fun AddTenantDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -621,6 +643,7 @@ private fun AddTenantDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -916,6 +939,7 @@ private fun EditTenantDialog(
                     leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = Primary) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     isError = hasAttemptedSubmit && !isNameValid,
                     supportingText = if (hasAttemptedSubmit && !isNameValid) {
                         { Text(stringResource(R.string.tenant_name_required), color = Error) }
@@ -936,6 +960,7 @@ private fun EditTenantDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     isError = hasAttemptedSubmit && !isPhoneValid,
                     supportingText = if (hasAttemptedSubmit && !isPhoneValid) {
                         { Text(stringResource(R.string.phone_invalid), color = Error) }
@@ -951,6 +976,7 @@ private fun EditTenantDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -962,6 +988,7 @@ private fun EditTenantDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -973,6 +1000,7 @@ private fun EditTenantDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(12.dp),
+                    colors = emeraldOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 

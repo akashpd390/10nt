@@ -38,6 +38,7 @@ import com.tenants.app.R
 import com.tenants.app.data.remote.model.PaymentRecordDto
 import com.tenants.app.data.remote.model.RoomDto
 import com.tenants.app.data.remote.model.TenantDto
+import com.tenants.app.presentation.components.EmptyStateView
 import com.tenants.app.presentation.theme.*
 import org.koin.androidx.compose.koinViewModel
 
@@ -167,15 +168,7 @@ fun TransactionsContent(
                     } else null,
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Primary,
-                        unfocusedBorderColor = OutlineVariant,
-                        cursorColor = Primary,
-                        focusedTextColor = OnSurface,
-                        unfocusedTextColor = OnSurface,
-                        focusedContainerColor = SurfaceContainerLow,
-                        unfocusedContainerColor = SurfaceContainerLow
-                    ),
+                    colors = emeraldOutlinedTextFieldColors(containerColor = SurfaceContainerLow),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -246,36 +239,11 @@ fun TransactionsContent(
                             .weight(1f),
                         contentAlignment = Alignment.Center
                     ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.padding(24.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(56.dp)
-                                    .background(color = Primary.copy(alpha = 0.1f), shape = CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Payments,
-                                    contentDescription = null,
-                                    tint = Primary,
-                                    modifier = Modifier.size(28.dp)
-                                )
-                            }
-                            Text(
-                                text = stringResource(R.string.no_transactions_found),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = OnSurface
-                            )
-                            Text(
-                                text = stringResource(R.string.no_transactions_found_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Outline
-                            )
-                        }
+                        EmptyStateView(
+                            icon = Icons.Default.Payments,
+                            title = stringResource(R.string.no_transactions_found),
+                            subtitle = stringResource(R.string.no_transactions_found_desc)
+                        )
                     }
                 } else {
                     LazyColumn(

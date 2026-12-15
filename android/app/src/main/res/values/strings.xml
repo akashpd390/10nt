@@ -28,9 +28,14 @@
     <string name="unpaid_tenants_title">Pending Dues This Month</string>
     <string name="recent_payments_title">Recent Payments</string>
     <string name="no_unpaid_tenants">All tenants are up to date! 🎉</string>
+    <string name="empty_dashboard_title">Welcome to 10nts</string>
+    <string name="empty_dashboard_desc">Start by adding rooms in the Rooms tab, then register your tenants.</string>
+    <string name="no_recent_payments">No payments recorded yet.</string>
 
     <!-- Rooms -->
     <string name="add_room">Add Room</string>
+    <string name="empty_rooms_title">No Rooms Added Yet</string>
+    <string name="empty_rooms_desc">Add your first room with floor number and base rent to get started.</string>
     <string name="edit_room">Edit Room</string>
     <string name="room_no_hint">Room Number (e.g. 101)</string>
     <string name="floor_hint">Floor</string>
@@ -44,6 +49,8 @@
 
     <!-- Tenants -->
     <string name="add_tenant">Add Tenant</string>
+    <string name="empty_tenants_title">No Tenants Registered</string>
+    <string name="empty_tenants_desc">Make sure you have a vacant room, then register your first tenant.</string>
     <string name="edit_tenant">Edit Tenant</string>
     <string name="tenant_name_hint">Full Name</string>
     <string name="phone_hint">Mobile Number</string>
@@ -88,6 +95,9 @@
     <string name="filter_all">All</string>
     <string name="no_transactions_found">No payment records found</string>
     <string name="no_transactions_found_desc">Try adjusting your search query or filter mode.</string>
+    <string name="empty_payment_tenants_title">No Active Tenants Available</string>
+    <string name="empty_payment_tenants_desc">Add rooms and register tenants first before recording manual payments.</string>
+    <string name="no_matching_tenants">No matching tenants found</string>
     <string name="transactions_count_summary">%1$d payments • Total: ₹%2$s</string>
     <string name="balance_after_label">Balance: ₹%1$s</string>
 
@@ -144,7 +154,8 @@
     <string name="charge_rent_button">Charge Rent</string>
     <string name="tenant_meter_readings_title">Tenant Meter Readings</string>
     <string name="save_all_button">Save All</string>
-    <string name="no_active_tenants">No active tenants found.</string>
+    <string name="no_active_tenants">No Active Tenants to Bill</string>
+    <string name="no_active_tenants_desc">Register active tenants in the Tenants tab to track meter readings and generate bills.</string>
     <string name="prev_reading_label">Prev Reading</string>
     <string name="curr_reading_label">Curr Reading</string>
     <string name="billed_badge">Billed</string>

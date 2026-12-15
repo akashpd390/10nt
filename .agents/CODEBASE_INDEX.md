@@ -95,6 +95,7 @@ This file acts as the project index. It documents every file created, its purpos
 - `android/app/src/test/java/com/tenants/app/presentation/auth/AuthViewModelTest.kt`: Unit test suite testing login success, token persistence, error handling, and logout.
 - `android/app/src/main/java/com/tenants/app/presentation/splash/SplashScreen.kt`: Animated launch splash screen with spring emblem entrance, concentric pulse rings, progress bar, and `@Preview`.
 - `android/app/src/main/java/com/tenants/app/presentation/components/ConfirmationDialog.kt`: Reusable Material 3 confirmation dialog styled in Emerald & Parchment tokens with preview.
+- `android/app/src/main/java/com/tenants/app/presentation/components/EmptyStateView.kt`: Reusable Emerald & Parchment empty-state card with icon, title, subtitle, optional action button, and `@Preview`.
 - `android/app/src/main/java/com/tenants/app/presentation/components/TenantsSnackbar.kt`: Unified Emerald & Parchment snackbar host replacing native system Toasts.
 - `android/app/src/main/java/com/tenants/app/presentation/dashboard/DashboardViewModel.kt`: Property metrics state management.
 - `android/app/src/main/java/com/tenants/app/presentation/dashboard/DashboardScreen.kt`: Jetpack Compose UI for occupancy, finances, sorted unpaid list, recent transactions with `@Preview`.
