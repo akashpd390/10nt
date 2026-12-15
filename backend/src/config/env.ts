@@ -5,10 +5,12 @@
  * Validates all required database, JWT, and Cloudinary settings on application startup.
  */
 
+import * as path from 'path';
 import * as dotenv from 'dotenv';
 import { z } from 'zod';
 
 dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
 const envSchema = z.object({
   PORT: z.string().default('5000').transform((val) => parseInt(val, 10)),
