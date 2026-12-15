@@ -16,6 +16,9 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -93,14 +96,31 @@ fun PaymentContent(
         },
         containerColor = Surface
     ) { paddingValues ->
-        Column(
+        val pullRefreshState = rememberPullToRefreshState()
+        PullToRefreshBox(
+            isRefreshing = state.isPullRefreshing,
+            onRefresh = { onEvent(PaymentEvent.PullRefresh) },
+            state = pullRefreshState,
+            indicator = {
+                PullToRefreshDefaults.Indicator(
+                    state = pullRefreshState,
+                    isRefreshing = state.isPullRefreshing,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    containerColor = SurfaceContainerHigh,
+                    color = Primary
+                )
+            },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
             if (!state.isLoading && state.tenants.isEmpty()) {
                 Box(
                     modifier = Modifier
@@ -394,6 +414,7 @@ fun PaymentContent(
                 }
             }
             }
+        }
         }
 
         // SMS Receipt Prompt Modal Dialog

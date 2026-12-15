@@ -233,17 +233,24 @@ fun TransactionsContent(
                         CircularProgressIndicator(color = Primary)
                     }
                 } else if (state.filteredTransactions.isEmpty()) {
-                    Box(
+                    LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f),
-                        contentAlignment = Alignment.Center
+                        contentPadding = PaddingValues(24.dp)
                     ) {
-                        EmptyStateView(
-                            icon = Icons.Default.Payments,
-                            title = stringResource(R.string.no_transactions_found),
-                            subtitle = stringResource(R.string.no_transactions_found_desc)
-                        )
+                        item {
+                            Box(
+                                modifier = Modifier.fillParentMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                EmptyStateView(
+                                    icon = Icons.Default.Payments,
+                                    title = stringResource(R.string.no_transactions_found),
+                                    subtitle = stringResource(R.string.no_transactions_found_desc)
+                                )
+                            }
+                        }
                     }
                 } else {
                     LazyColumn(

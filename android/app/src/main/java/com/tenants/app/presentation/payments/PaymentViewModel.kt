@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 
 data class PaymentUiState(
     val isLoading: Boolean = false,
+    val isPullRefreshing: Boolean = false,
     val tenants: List<TenantDto> = emptyList(),
     val filteredTenants: List<TenantDto> = emptyList(),
     val searchQuery: String = "",
@@ -27,6 +28,7 @@ data class PaymentUiState(
 )
 
 sealed interface PaymentEvent {
+    data object PullRefresh : PaymentEvent
     data class SearchQueryChanged(val query: String) : PaymentEvent
     data class TenantSelected(val tenant: TenantDto) : PaymentEvent
     data class AmountPaidChanged(val amount: String) : PaymentEvent
@@ -65,6 +67,7 @@ class PaymentViewModel(
 
     fun onEvent(event: PaymentEvent) {
         when (event) {
+            is PaymentEvent.PullRefresh -> loadTenants(isPullRefresh = true)
             is PaymentEvent.SearchQueryChanged -> {
                 _uiState.update { state ->
                     val filtered = if (event.query.isBlank()) {
@@ -104,21 +107,43 @@ class PaymentViewModel(
         }
     }
 
-    private fun loadTenants() {
+    private fun loadTenants(isPullRefresh: Boolean = false) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            _uiState.update {
+                it.copy(
+                    isLoading = !isPullRefresh && it.tenants.isEmpty(),
+                    isPullRefreshing = isPullRefresh
+                )
+            }
             try {
                 val response = apiService.getTenants()
                 if (response.isSuccessful && response.body() != null) {
                     val list = response.body()!!.tenants
                     _uiState.update {
-                        it.copy(isLoading = false, tenants = list, filteredTenants = list)
+                        it.copy(
+                            isLoading = false,
+                            isPullRefreshing = false,
+                            tenants = list,
+                            filteredTenants = list
+                        )
                     }
                 } else {
-                    _uiState.update { it.copy(isLoading = false, errorMessage = "Failed to load tenants list") }
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isPullRefreshing = false,
+                            errorMessage = "Failed to load tenants list"
+                        )
+                    }
                 }
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage ?: "Network error") }
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        isPullRefreshing = false,
+                        errorMessage = e.localizedMessage ?: "Network error"
+                    )
+                }
             }
         }
     }

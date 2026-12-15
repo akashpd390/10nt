@@ -13,9 +13,32 @@ data class TokensDto(
     @SerializedName("refreshToken") val refreshToken: String
 )
 
+data class UserDto(
+    @SerializedName("id") val id: String,
+    @SerializedName("email") val email: String,
+    @SerializedName("createdAt") val createdAt: String? = null
+)
+
 data class LoginResponse(
     @SerializedName("message") val message: String,
+    @SerializedName("user") val user: UserDto? = null,
     @SerializedName("tokens") val tokens: TokensDto
+)
+
+data class ProfileStatsDto(
+    @SerializedName("totalRooms") val totalRooms: Int,
+    @SerializedName("occupiedRooms") val occupiedRooms: Int,
+    @SerializedName("activeTenants") val activeTenants: Int
+)
+
+data class ProfileResponse(
+    @SerializedName("user") val user: UserDto,
+    @SerializedName("stats") val stats: ProfileStatsDto
+)
+
+data class ChangePasswordRequest(
+    @SerializedName("oldPassword") val oldPassword: String,
+    @SerializedName("newPassword") val newPassword: String
 )
 
 // Dashboard DTOs

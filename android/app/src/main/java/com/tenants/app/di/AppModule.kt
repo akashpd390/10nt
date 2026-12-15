@@ -94,4 +94,5 @@ val appModule = module {
     viewModel { com.tenants.app.presentation.payments.PaymentViewModel(get()) }
     viewModel { com.tenants.app.presentation.transactions.TransactionsViewModel(get()) }
     viewModel { com.tenants.app.presentation.billing.MeterBillingViewModel(get()) }
+    viewModel { com.tenants.app.presentation.profile.ProfileViewModel(get(), get()) }
 }

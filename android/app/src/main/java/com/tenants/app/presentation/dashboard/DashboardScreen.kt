@@ -10,9 +10,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.MeetingRoom
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.People
@@ -54,7 +57,8 @@ fun DashboardScreen(
     viewModel: DashboardViewModel = koinViewModel(),
     onLogoutClick: () -> Unit = {},
     onNavigateToTransactions: () -> Unit = {},
-    onNavigateToMeterBilling: () -> Unit = {}
+    onNavigateToMeterBilling: () -> Unit = {},
+    onNavigateToProfile: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     DashboardContent(
@@ -62,7 +66,8 @@ fun DashboardScreen(
         onEvent = viewModel::onEvent,
         onLogoutClick = onLogoutClick,
         onNavigateToTransactions = onNavigateToTransactions,
-        onNavigateToMeterBilling = onNavigateToMeterBilling
+        onNavigateToMeterBilling = onNavigateToMeterBilling,
+        onNavigateToProfile = onNavigateToProfile
     )
 }
 
@@ -76,7 +81,8 @@ fun DashboardContent(
     onEvent: (DashboardEvent) -> Unit,
     onLogoutClick: () -> Unit = {},
     onNavigateToTransactions: () -> Unit = {},
-    onNavigateToMeterBilling: () -> Unit = {}
+    onNavigateToMeterBilling: () -> Unit = {},
+    onNavigateToProfile: () -> Unit = {}
 ) {
     var showMenu by remember { mutableStateOf(false) }
     val refreshRotation = remember { Animatable(0f) }
@@ -120,6 +126,13 @@ fun DashboardContent(
                             modifier = Modifier.rotate(refreshRotation.value)
                         )
                     }
+                    IconButton(onClick = onNavigateToProfile) {
+                        Icon(
+                            imageVector = Icons.Default.AccountCircle,
+                            contentDescription = stringResource(R.string.profile_title),
+                            tint = Primary
+                        )
+                    }
                     IconButton(onClick = { showMenu = true }) {
                         Icon(Icons.Default.MoreVert, contentDescription = "More Options", tint = Primary)
                     }
@@ -129,7 +142,15 @@ fun DashboardContent(
                         containerColor = SurfaceContainerLowest
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Sign Out", color = Error, fontWeight = FontWeight.SemiBold) },
+                            text = { Text(stringResource(R.string.profile_title), color = OnSurface, fontWeight = FontWeight.Medium) },
+                            leadingIcon = { Icon(Icons.Default.AccountCircle, contentDescription = null, tint = Primary) },
+                            onClick = {
+                                showMenu = false
+                                onNavigateToProfile()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.sign_out_button), color = Error, fontWeight = FontWeight.SemiBold) },
                             leadingIcon = { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, tint = Error) },
                             onClick = {
                                 showMenu = false
@@ -177,6 +198,7 @@ fun DashboardContent(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
                         .padding(24.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -213,6 +235,7 @@ fun DashboardContent(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
                         .padding(24.dp),
                     contentAlignment = Alignment.Center
                 ) {

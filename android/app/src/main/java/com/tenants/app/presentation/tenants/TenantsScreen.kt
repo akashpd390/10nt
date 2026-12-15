@@ -157,19 +157,24 @@ fun TenantsContent(
                     CircularProgressIndicator(color = Primary)
                 }
             } else if (state.tenants.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
-                    contentAlignment = Alignment.Center
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(24.dp)
                 ) {
-                    EmptyStateView(
-                        icon = Icons.Default.People,
-                        title = stringResource(R.string.empty_tenants_title),
-                        subtitle = stringResource(R.string.empty_tenants_desc),
-                        actionLabel = stringResource(R.string.add_tenant),
-                        onActionClick = onNavigateToAddTenant
-                    )
+                    item {
+                        Box(
+                            modifier = Modifier.fillParentMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            EmptyStateView(
+                                icon = Icons.Default.People,
+                                title = stringResource(R.string.empty_tenants_title),
+                                subtitle = stringResource(R.string.empty_tenants_desc),
+                                actionLabel = stringResource(R.string.add_tenant),
+                                onActionClick = onNavigateToAddTenant
+                            )
+                        }
+                    }
                 }
             } else {
                 LazyColumn(

@@ -6,7 +6,8 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 
 /**
- * Manages secure storage of JWT access and refresh tokens using Android Jetpack Security Crypto.
+ * Manages secure storage of JWT access and refresh tokens and active landlord identity
+ * using Android Jetpack Security Crypto.
  */
 class TokenManager(context: Context) {
 
@@ -26,15 +27,26 @@ class TokenManager(context: Context) {
         prefs.edit()
             .putString(KEY_ACCESS_TOKEN, accessToken)
             .putString(KEY_REFRESH_TOKEN, refreshToken)
-            .apply()
+            .commit()
+    }
+
+    fun saveUserInfo(userId: String, email: String) {
+        prefs.edit()
+            .putString(KEY_USER_ID, userId)
+            .putString(KEY_USER_EMAIL, email)
+            .commit()
     }
 
     fun getAccessToken(): String? = prefs.getString(KEY_ACCESS_TOKEN, null)
 
     fun getRefreshToken(): String? = prefs.getString(KEY_REFRESH_TOKEN, null)
 
+    fun getUserId(): String? = prefs.getString(KEY_USER_ID, null)
+
+    fun getUserEmail(): String? = prefs.getString(KEY_USER_EMAIL, null)
+
     fun clearTokens() {
-        prefs.edit().clear().apply()
+        prefs.edit().clear().commit()
     }
 
     fun isLoggedIn(): Boolean = !getAccessToken().isNullOrBlank()
@@ -42,5 +54,7 @@ class TokenManager(context: Context) {
     companion object {
         private const val KEY_ACCESS_TOKEN = "access_token"
         private const val KEY_REFRESH_TOKEN = "refresh_token"
+        private const val KEY_USER_ID = "user_id"
+        private const val KEY_USER_EMAIL = "user_email"
     }
 }

@@ -25,6 +25,9 @@ import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -159,10 +162,27 @@ fun MeterBillingContent(
         },
         containerColor = Surface
     ) { paddingValues ->
-        Column(
+        val pullRefreshState = rememberPullToRefreshState()
+        PullToRefreshBox(
+            isRefreshing = state.isPullRefreshing,
+            onRefresh = { onEvent(MeterBillingEvent.PullRefresh) },
+            state = pullRefreshState,
+            indicator = {
+                PullToRefreshDefaults.Indicator(
+                    state = pullRefreshState,
+                    isRefreshing = state.isPullRefreshing,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    containerColor = SurfaceContainerHigh,
+                    color = Primary
+                )
+            },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+        ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -241,12 +261,22 @@ fun MeterBillingContent(
                     CircularProgressIndicator(color = Primary)
                 }
             } else if (state.tenantMeters.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    EmptyStateView(
-                        icon = Icons.Default.Speed,
-                        title = stringResource(R.string.no_active_tenants),
-                        subtitle = stringResource(R.string.no_active_tenants_desc)
-                    )
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(vertical = 12.dp)
+                ) {
+                    item {
+                        Box(
+                            modifier = Modifier.fillParentMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            EmptyStateView(
+                                icon = Icons.Default.Speed,
+                                title = stringResource(R.string.no_active_tenants),
+                                subtitle = stringResource(R.string.no_active_tenants_desc)
+                            )
+                        }
+                    }
                 }
             } else {
                 LazyColumn(
@@ -359,6 +389,7 @@ fun MeterBillingContent(
                     }
                 }
             }
+        }
         }
     }
 }

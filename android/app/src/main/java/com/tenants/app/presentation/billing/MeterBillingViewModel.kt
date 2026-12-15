@@ -39,6 +39,7 @@ data class EditableTenantMeter(
 
 data class MeterBillingUiState(
     val isLoading: Boolean = false,
+    val isPullRefreshing: Boolean = false,
     val isGeneratingRent: Boolean = false,
     val isExporting: Boolean = false,
     val isExportingPdf: Boolean = false,
@@ -51,6 +52,7 @@ data class MeterBillingUiState(
 
 sealed interface MeterBillingEvent {
     data object Refresh : MeterBillingEvent
+    data object PullRefresh : MeterBillingEvent
     data object GenerateRentRoll : MeterBillingEvent
     data class ReadingChanged(val tenantId: String, val newReading: String) : MeterBillingEvent
     data class RateChanged(val tenantId: String, val newRate: String) : MeterBillingEvent
@@ -75,6 +77,7 @@ class MeterBillingViewModel(
     fun onEvent(event: MeterBillingEvent) {
         when (event) {
             is MeterBillingEvent.Refresh -> loadSummary()
+            is MeterBillingEvent.PullRefresh -> loadSummary(isPullRefresh = true)
             is MeterBillingEvent.GenerateRentRoll -> generateRentRoll()
             is MeterBillingEvent.ReadingChanged -> updateMeterItem(event.tenantId, newReading = event.newReading)
             is MeterBillingEvent.RateChanged -> updateMeterItem(event.tenantId, newRate = event.newRate)
@@ -127,9 +130,15 @@ class MeterBillingViewModel(
         )
     }
 
-    private fun loadSummary() {
+    private fun loadSummary(isPullRefresh: Boolean = false) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update {
+                it.copy(
+                    isLoading = !isPullRefresh && it.tenantMeters.isEmpty(),
+                    isPullRefreshing = isPullRefresh,
+                    errorMessage = null
+                )
+            }
             try {
                 val response = apiService.getMonthlyBillingSummary()
                 if (response.isSuccessful && response.body() != null) {
@@ -144,15 +153,28 @@ class MeterBillingViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
+                            isPullRefreshing = false,
                             billingMonth = body.billingMonth,
                             tenantMeters = meters
                         )
                     }
                 } else {
-                    _uiState.update { it.copy(isLoading = false, errorMessage = "Failed to load billing summary") }
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isPullRefreshing = false,
+                            errorMessage = "Failed to load billing summary"
+                        )
+                    }
                 }
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage ?: "Network error") }
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        isPullRefreshing = false,
+                        errorMessage = e.localizedMessage ?: "Network error"
+                    )
+                }
             }
         }
     }

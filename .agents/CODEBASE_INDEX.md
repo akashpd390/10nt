@@ -90,9 +90,12 @@ This file acts as the project index. It documents every file created, its purpos
 - `android/app/src/main/java/com/tenants/app/di/AppModule.kt`: Koin DI module with cold-start network timeout interceptor.
 - `android/app/src/main/java/com/tenants/app/TenantsApplication.kt`: Application class initializing Koin.
 - `android/app/src/main/java/com/tenants/app/MainActivity.kt`: Main host activity with authentication session guard, conditional navigation bar, and routing to Login, Dashboard, Rooms, Tenants, and Payments.
-- `android/app/src/main/java/com/tenants/app/presentation/auth/AuthViewModel.kt`: Manages landlord login state, email/password validation, and token persistence in TokenManager.
+- `android/app/src/main/java/com/tenants/app/presentation/auth/AuthViewModel.kt`: Manages landlord login state, email/password validation, session epoch rotation, and token persistence in TokenManager.
 - `android/app/src/main/java/com/tenants/app/presentation/auth/LoginScreen.kt`: Jetpack Compose UI for landlord sign in with show/hide password toggle and standalone `@Preview`.
 - `android/app/src/test/java/com/tenants/app/presentation/auth/AuthViewModelTest.kt`: Unit test suite testing login success, token persistence, error handling, and logout.
+- `android/app/src/main/java/com/tenants/app/presentation/profile/ProfileViewModel.kt`: Manages landlord profile info, scoped property stats, pull-to-refresh, and password updates.
+- `android/app/src/main/java/com/tenants/app/presentation/profile/ProfileScreen.kt`: Jetpack Compose UI for Landlord Profile, property counts, password change form, sign-out button, and `@Preview`.
+- `android/app/src/test/java/com/tenants/app/presentation/profile/ProfileViewModelTest.kt`: Unit tests for profile load, password validation, and re-login trigger.
 - `android/app/src/main/java/com/tenants/app/presentation/splash/SplashScreen.kt`: Animated launch splash screen with spring emblem entrance, concentric pulse rings, progress bar, and `@Preview`.
 - `android/app/src/main/java/com/tenants/app/presentation/components/ConfirmationDialog.kt`: Reusable Material 3 confirmation dialog styled in Emerald & Parchment tokens with preview.
 - `android/app/src/main/java/com/tenants/app/presentation/components/EmptyStateView.kt`: Reusable Emerald & Parchment empty-state card with icon, title, subtitle, optional action button, and `@Preview`.

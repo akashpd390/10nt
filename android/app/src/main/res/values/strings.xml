@@ -11,6 +11,15 @@
     <string name="change_password_title">Update Password</string>
     <string name="old_password_hint">Current Password</string>
     <string name="new_password_hint">New Password (min 8 chars)</string>
+    <string name="confirm_password_hint">Confirm New Password</string>
+    <string name="profile_title">Landlord Profile</string>
+    <string name="landlord_account_badge">Landlord Account</string>
+    <string name="member_since_label">Member Since</string>
+    <string name="security_section_title">Account Security</string>
+    <string name="update_password_button">Update Password</string>
+    <string name="sign_out_button">Sign Out</string>
+    <string name="passwords_mismatch_error">New passwords do not match</string>
+    <string name="password_length_error">New password must be at least 8 characters</string>
 
     <!-- Navigation -->
     <string name="nav_dashboard">Dashboard</string>

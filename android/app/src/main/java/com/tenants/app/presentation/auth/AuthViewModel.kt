@@ -16,6 +16,7 @@ data class AuthUiState(
     val password: String = "",
     val isLoading: Boolean = false,
     val isLoggedIn: Boolean = false,
+    val sessionEpoch: Int = 0,
     val errorMessage: String? = null
 )
 
@@ -63,9 +64,18 @@ class AuthViewModel(
             try {
                 val response = apiService.login(LoginRequest(email, password))
                 if (response.isSuccessful && response.body() != null) {
-                    val tokens = response.body()!!.tokens
-                    tokenManager.saveTokens(tokens.accessToken, tokens.refreshToken)
-                    _uiState.update { it.copy(isLoading = false, isLoggedIn = true, password = "") }
+                    val body = response.body()!!
+                    tokenManager.saveTokens(body.tokens.accessToken, body.tokens.refreshToken)
+                    body.user?.let { tokenManager.saveUserInfo(it.id, it.email) }
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isLoggedIn = true,
+                            sessionEpoch = it.sessionEpoch + 1,
+                            email = "",
+                            password = ""
+                        )
+                    }
                 } else {
                     val errorMsg = if (response.code() == 401) "Invalid email or password" else "Login failed (${response.code()})"
                     _uiState.update { it.copy(isLoading = false, errorMessage = errorMsg) }
@@ -78,6 +88,11 @@ class AuthViewModel(
 
     private fun logout() {
         tokenManager.clearTokens()
-        _uiState.update { AuthUiState(isLoggedIn = false) }
+        _uiState.update {
+            AuthUiState(
+                isLoggedIn = false,
+                sessionEpoch = it.sessionEpoch + 1
+            )
+        }
     }
 }

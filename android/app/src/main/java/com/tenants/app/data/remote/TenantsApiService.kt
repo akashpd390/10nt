@@ -13,6 +13,12 @@ interface TenantsApiService {
     @POST("api/auth/login")
     suspend fun login(@Body request: LoginRequest): Response<LoginResponse>
 
+    @GET("api/auth/me")
+    suspend fun getProfile(): Response<ProfileResponse>
+
+    @POST("api/auth/change-password")
+    suspend fun changePassword(@Body request: ChangePasswordRequest): Response<ResponseBody>
+
     @GET("api/dashboard/overview")
     suspend fun getDashboardOverview(): Response<DashboardResponse>
 

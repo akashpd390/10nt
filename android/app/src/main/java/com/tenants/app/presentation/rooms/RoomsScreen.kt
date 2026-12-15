@@ -133,19 +133,24 @@ fun RoomsContent(
                     CircularProgressIndicator(color = Primary)
                 }
             } else if (state.rooms.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
-                    contentAlignment = Alignment.Center
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(24.dp)
                 ) {
-                    EmptyStateView(
-                        icon = Icons.Default.MeetingRoom,
-                        title = stringResource(R.string.empty_rooms_title),
-                        subtitle = stringResource(R.string.empty_rooms_desc),
-                        actionLabel = stringResource(R.string.add_room),
-                        onActionClick = { onEvent(RoomsEvent.ShowAddDialog) }
-                    )
+                    item {
+                        Box(
+                            modifier = Modifier.fillParentMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            EmptyStateView(
+                                icon = Icons.Default.MeetingRoom,
+                                title = stringResource(R.string.empty_rooms_title),
+                                subtitle = stringResource(R.string.empty_rooms_desc),
+                                actionLabel = stringResource(R.string.add_room),
+                                onActionClick = { onEvent(RoomsEvent.ShowAddDialog) }
+                            )
+                        }
+                    }
                 }
             } else {
                 LazyColumn(
