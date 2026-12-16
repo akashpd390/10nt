@@ -12,6 +12,10 @@ android/.gradle/
 android/build/
 android/*/build/
 android/local.properties
+android/keystore.properties
+*.jks
+*.keystore
+*.p12
 android/.idea/
 *.iml
 .DS_Store

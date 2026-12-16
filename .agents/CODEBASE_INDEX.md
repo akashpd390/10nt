@@ -67,7 +67,8 @@ This file acts as the project index. It documents every file created, its purpos
 - `android/settings.gradle.kts`: Gradle settings including `:app` module.
 - `android/build.gradle.kts`: Root Gradle build file with Compose & Kotlin plugins.
 - `android/gradle/libs.versions.toml`: Version catalog with Koin 4.0, Compose 2025, Retrofit 2.11, OkHttp, and Security Crypto.
-- `android/app/build.gradle.kts`: App module build configuration with `buildConfigField("BASE_URL", ...)`.
+- `.github/workflows/build_release.yml`: GitHub Actions workflow triggered on `main` pushes/merges to decode keystore secrets, run Android unit tests, and upload the signed release APK.
+- `android/app/build.gradle.kts`: App module build configuration with `buildConfigField("BASE_URL", ...)` and dual local (`keystore.properties`) / CI env-var release signing.
 - `android/app/src/main/AndroidManifest.xml`: Manifest with Internet, Foreground Service (dataSync), and commented direct SEND_SMS permission.
 - `android/app/src/main/res/values/strings.xml`: User-facing strings (zero raw string rule) including Emerald & Parchment dialog labels and validation.
 - `android/app/src/main/res/values/themes.xml`: XML base theme with Parchment window background and Emerald chrome colors.
